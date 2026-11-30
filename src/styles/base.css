@@ -1,0 +1,69 @@
+/* Base : remise à zéro légère + typographie. Uniquement des tokens. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--tp-bg);
+  color: var(--tp-text);
+  font-family: var(--tp-font-text);
+  font-size: var(--tp-fs-body);
+  line-height: var(--tp-lh-body);
+  font-weight: var(--tp-fw-regular);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--tp-font-display);
+}
+
+h1 {
+  font-size: var(--tp-fs-h1);
+  line-height: var(--tp-lh-h1);
+  font-weight: var(--tp-fw-bold);
+}
+
+h2 {
+  font-size: var(--tp-fs-h2);
+  line-height: var(--tp-lh-h2);
+  font-weight: var(--tp-fw-semibold);
+}
+
+p {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--tp-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

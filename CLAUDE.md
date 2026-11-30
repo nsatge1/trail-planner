@@ -79,4 +79,10 @@ et obtient un plan de course clair (heures de passage) à imprimer ou garder sur
 - Écart accepté entre le D+ calculé et le D+ officiel.
 
 ## Commandes
-À remplir à l'étape 3 (installer, lancer en local, tests, build).
+- `npm install` : installer
+- `npm run dev` : lancer en local (http://localhost:5173)
+- `npm test` : tests unitaires (Vitest) — `npm run test:watch` en continu
+- `npm run check` : vérification des types (svelte-check)
+- `npm run lint` : ESLint + Prettier + garde-fou tokens (aucune couleur hors `src/styles/tokens.css`)
+- `npm run format` : formater le code
+- `npm run build` : build statique dans `dist/` — `npm run preview` pour le servir

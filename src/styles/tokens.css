@@ -1,0 +1,130 @@
+/*
+ * TrailPlan — tokens de design.
+ * Traduction exacte de docs/design.md (source unique de vérité).
+ * Seul fichier autorisé à contenir des couleurs en dur (vérifié par `npm run lint:tokens`).
+ */
+
+:root {
+  /* ── 1.1 Couleurs primitives ─────────────────────────── */
+  --tp-ink-900: #111111;
+  --tp-ink-700: #4a4a45;
+  --tp-ink-500: #6b6b64;
+  --tp-ink-400: #8a8a82;
+  --tp-ink-200: #d4d3cc;
+  --tp-paper-0: #ffffff;
+  --tp-paper-50: #fafaf7;
+  --tp-paper-100: #f0efea;
+  --tp-orange-500: #ff6a13;
+  --tp-orange-700: #b33a00;
+  --tp-orange-100: #ffe3cf;
+  --tp-green-700: #0b6b2e;
+  --tp-green-100: #e3f2e7;
+  --tp-amber-800: #7a4000;
+  --tp-amber-100: #fff0d1;
+  --tp-red-700: #b3121b;
+  --tp-red-100: #fde2e2;
+
+  /* ── 1.2 Couleurs sémantiques ────────────────────────── */
+  --tp-bg: var(--tp-paper-50);
+  --tp-surface: var(--tp-paper-0);
+  --tp-surface-alt: var(--tp-paper-100);
+  --tp-text: var(--tp-ink-900);
+  --tp-text-muted: var(--tp-ink-700);
+  --tp-text-subtle: var(--tp-ink-500);
+  --tp-border-strong: var(--tp-ink-400);
+  --tp-border: var(--tp-ink-200);
+  --tp-accent: var(--tp-orange-500);
+  --tp-accent-text: var(--tp-orange-700);
+  --tp-accent-soft: var(--tp-orange-100);
+  --tp-on-accent: var(--tp-ink-900);
+  --tp-ok: var(--tp-green-700);
+  --tp-ok-soft: var(--tp-green-100);
+  --tp-warn: var(--tp-amber-800);
+  --tp-warn-soft: var(--tp-amber-100);
+  --tp-danger: var(--tp-red-700);
+  --tp-danger-soft: var(--tp-red-100);
+  --tp-focus: var(--tp-ink-900);
+
+  /* ── 2.1 Familles ────────────────────────────────────── */
+  --tp-font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --tp-font-text: 'Inter', system-ui, sans-serif;
+
+  /* ── 2.2 Échelle typographique (mobile) ──────────────── */
+  --tp-fs-hero: 48px;
+  --tp-fs-stat: 32px;
+  --tp-fs-h1: 28px;
+  --tp-fs-h2: 22px;
+  --tp-fs-body: 17px;
+  --tp-fs-label: 15px;
+  --tp-fs-small: 14px;
+
+  --tp-lh-hero: 1;
+  --tp-lh-stat: 1.05;
+  --tp-lh-h1: 1.15;
+  --tp-lh-h2: 1.2;
+  --tp-lh-body: 1.5;
+  --tp-lh-label: 1.3;
+  --tp-lh-small: 1.4;
+
+  --tp-fw-regular: 400;
+  --tp-fw-semibold: 600;
+  --tp-fw-bold: 700;
+  --tp-tracking-label: 0.04em;
+
+  /* ── 3.1 Espacements (base 4 px) ─────────────────────── */
+  --tp-space-1: 4px;
+  --tp-space-2: 8px;
+  --tp-space-3: 12px;
+  --tp-space-4: 16px;
+  --tp-space-5: 24px;
+  --tp-space-6: 32px;
+  --tp-space-7: 48px;
+  --tp-space-8: 64px;
+
+  /* ── 3.2 Rayons ──────────────────────────────────────── */
+  --tp-radius-sm: 4px;
+  --tp-radius-md: 8px;
+  --tp-radius-lg: 12px;
+  --tp-radius-pill: 999px;
+
+  /* ── 3.3 Bordures et profondeur ──────────────────────── */
+  --tp-border-w: 1px;
+  --tp-border-w-strong: 2px;
+  --tp-shadow-float: 0 2px 8px rgb(17 17 17 / 0.18);
+
+  /* ── 3.4 Interaction ─────────────────────────────────── */
+  --tp-touch: 48px;
+  --tp-duration: 150ms;
+  --tp-ease: ease-out;
+
+  /* ── 4. Mise en page ─────────────────────────────────── */
+  --tp-content-max: 1280px;
+  --tp-page-pad: var(--tp-space-4);
+  --tp-map-h: 300px;
+  --tp-profile-h: 160px;
+}
+
+/* Tablette (≥ 720 px) */
+@media (min-width: 720px) {
+  :root {
+    --tp-page-pad: var(--tp-space-6);
+  }
+}
+
+/* Ordinateur (≥ 1080 px) */
+@media (min-width: 1080px) {
+  :root {
+    --tp-fs-hero: 64px;
+    --tp-fs-stat: 40px;
+    --tp-fs-h1: 32px;
+    --tp-fs-h2: 24px;
+    --tp-map-h: 420px;
+    --tp-profile-h: 200px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --tp-duration: 0ms;
+  }
+}

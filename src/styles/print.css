@@ -1,0 +1,7 @@
+/* Impression (A4 et bracelet) : rempli à l'étape 8. */
+
+@media print {
+  body {
+    background: var(--tp-surface);
+  }
+}
