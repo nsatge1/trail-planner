@@ -1,0 +1,134 @@
+/* Composants partagés — design.md §5.1 (boutons) et §5.2 (champs). Uniquement des tokens. */
+
+/* ── Boutons ─────────────────────────────────────────────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tp-space-2);
+  flex: none;
+  min-height: var(--tp-touch);
+  padding-inline: var(--tp-space-5);
+  border: none;
+  border-radius: var(--tp-radius-md);
+  font-family: var(--tp-font-text);
+  font-size: var(--tp-fs-label);
+  line-height: var(--tp-lh-label);
+  font-weight: var(--tp-fw-semibold);
+  cursor: pointer;
+  transition:
+    background-color var(--tp-duration) var(--tp-ease),
+    filter var(--tp-duration) var(--tp-ease);
+}
+
+.btn-primary {
+  background: var(--tp-accent);
+  color: var(--tp-on-accent);
+}
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+.btn-primary:active:not(:disabled) {
+  filter: brightness(0.85);
+}
+
+.btn-secondary {
+  border: var(--tp-border-w-strong) solid var(--tp-text);
+  background: var(--tp-surface);
+  color: var(--tp-text);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--tp-accent-text);
+}
+
+.btn-danger {
+  border: var(--tp-border-w-strong) solid var(--tp-danger);
+  background: var(--tp-surface);
+  color: var(--tp-danger);
+}
+.btn-danger:hover:not(:disabled) {
+  background: var(--tp-danger-soft);
+}
+
+.btn-secondary:hover:not(:disabled),
+.btn-ghost:hover:not(:disabled) {
+  background: var(--tp-accent-soft);
+}
+
+.btn:disabled {
+  border-color: transparent;
+  background: var(--tp-surface-alt);
+  color: var(--tp-text-subtle);
+  cursor: not-allowed;
+}
+
+/* ── Champs ──────────────────────────────────────────────── */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tp-space-1);
+  min-width: 0;
+}
+
+.field-label {
+  color: var(--tp-text);
+  font-size: var(--tp-fs-label);
+  line-height: var(--tp-lh-label);
+  font-weight: var(--tp-fw-semibold);
+}
+
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tp-touch);
+  padding-inline: var(--tp-space-3);
+  border: var(--tp-border-w-strong) solid var(--tp-border-strong);
+  border-radius: var(--tp-radius-md);
+  background: var(--tp-surface);
+  color: var(--tp-text);
+  font-size: var(--tp-fs-body);
+  font-variant-numeric: tabular-nums;
+  transition: border-color var(--tp-duration) var(--tp-ease);
+}
+
+.input:focus {
+  border-color: var(--tp-text);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--tp-danger);
+}
+
+/* Unité en suffixe dans le champ (km, min). */
+.input-wrap .input:has(+ .input-unit) {
+  padding-right: calc(var(--tp-space-3) + 3ch);
+}
+
+.input-unit {
+  position: absolute;
+  right: var(--tp-space-3);
+  color: var(--tp-text-subtle);
+  font-size: var(--tp-fs-small);
+  pointer-events: none;
+}
+
+.field-error {
+  color: var(--tp-danger);
+  font-size: var(--tp-fs-small);
+  line-height: var(--tp-lh-small);
+}
+
+.field-error::before {
+  content: '× ';
+  font-weight: var(--tp-fw-bold);
+}

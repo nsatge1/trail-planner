@@ -1,5 +1,15 @@
 <script lang="ts">
+  import { course } from '../state/course.svelte';
+  import AidList from './AidList.svelte';
+  import Alert from './Alert.svelte';
+  import DropZone from './DropZone.svelte';
   import Section from './Section.svelte';
+  import MapView from './MapView.svelte';
+  import ProfileView from './ProfileView.svelte';
+  import StatsGrid from './StatsGrid.svelte';
+
+  // Passer par la méthode, jamais `course.hoverDist = d` ici (voir CourseState.setHover).
+  const setHover = (d: number | null) => course.setHover(d);
 </script>
 
 <header class="header">
@@ -11,21 +21,86 @@
 
 <main class="wrap layout">
   <div class="area-import">
-    <Section id="import" title="Trace GPX" />
+    <Section id="import" title="Trace GPX">
+      <DropZone
+        fileName={course.fileName}
+        loading={course.loading}
+        onfile={(f) => course.loadFile(f)}
+      />
+      {#if course.error}
+        <Alert kind="error">{course.error}</Alert>
+      {/if}
+      {#if course.saveError}
+        <Alert kind="warn">{course.saveError}</Alert>
+      {/if}
+    </Section>
   </div>
 
   <!-- Ordinateur : colonne gauche collante. Mobile : s'insère après les stats. -->
   <div class="area-visual">
-    <Section id="carte" title="Carte" />
-    <Section id="profil" title="Profil d'altitude" />
+    <Section id="carte" title="Carte">
+      {#if course.track}
+        <MapView
+          track={course.track}
+          aids={course.aids}
+          hoverDist={course.hoverDist}
+          onhover={setHover}
+        />
+      {:else}
+        <p class="empty">La trace apparaîtra ici.</p>
+      {/if}
+    </Section>
+    <Section id="profil" title="Profil d'altitude">
+      {#if course.track?.hasElevation}
+        <ProfileView
+          track={course.track}
+          aids={course.aids}
+          hoverDist={course.hoverDist}
+          onhover={setHover}
+        />
+      {:else if course.track}
+        <p class="empty">Pas d'altitude dans ce fichier : profil indisponible.</p>
+      {:else}
+        <p class="empty">Le profil apparaîtra ici.</p>
+      {/if}
+    </Section>
   </div>
 
   <div class="area-stats">
-    <Section id="stats" title="Statistiques" />
+    <Section id="stats" title="Statistiques">
+      {#if course.track && course.stats}
+        <StatsGrid stats={course.stats} />
+        {#if !course.track.hasElevation}
+          <Alert kind="warn">
+            Ce fichier n'a pas d'altitude. Le D+ ne peut pas être calculé : le plan sera basé sur la
+            distance seule.
+          </Alert>
+        {:else if course.track.interpolatedElevations > 0}
+          <Alert kind="info">
+            {course.track.interpolatedElevations} point(s) sans altitude ont été complétés à partir de
+            leurs voisins.
+          </Alert>
+        {/if}
+      {:else}
+        <p class="empty">Charge un GPX pour voir distance, D+ et altitudes.</p>
+      {/if}
+    </Section>
   </div>
 
   <div class="area-plan">
-    <Section id="ravitos" title="Ravitos" />
+    <Section id="ravitos" title="Ravitos">
+      {#if course.track}
+        <AidList
+          aids={course.aids}
+          totalDist={course.totalDist}
+          onadd={(name, dist) => course.addAid(name, dist)}
+          onchange={(id, patch) => course.updateAid(id, patch)}
+          onremove={(id) => course.removeAid(id)}
+        />
+      {:else}
+        <p class="empty">Charge un GPX pour gérer les ravitos.</p>
+      {/if}
+    </Section>
     <Section id="allure" title="Allure et objectif" />
     <Section id="plan" title="Plan de course" />
   </div>
@@ -49,11 +124,19 @@
     color: var(--tp-text-muted);
   }
 
+  .empty {
+    color: var(--tp-text-subtle);
+    font-size: var(--tp-fs-small);
+    line-height: var(--tp-lh-small);
+  }
+
   /* Mobile : une colonne — import → stats → carte → profil → ravitos → allure → plan */
   .layout {
     display: grid;
     gap: var(--tp-space-5);
     padding-block: var(--tp-space-5) var(--tp-space-7);
+    /* minmax(0, …) : la colonne ne s'élargit pas au contenu (canvas, carte). */
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'import'
       'stats'

@@ -35,6 +35,19 @@ export function parsePace(input: string): number | null {
   return null;
 }
 
+/**
+ * Heure d'horloge → "HH:MM" normalisé. Accepte "14:30", "14h30", "14h", "9:05".
+ * null si invalide.
+ */
+export function normalizeClock(input: string): string | null {
+  const m = /^(\d{1,2})\s*[:hH]\s*(\d{2})?$/.exec(input.trim());
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min = m[2] === undefined ? 0 : Number(m[2]);
+  if (h > 23 || min > 59) return null;
+  return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+}
+
 /** Durée en minutes → "6 h 06" (ou "45 min" sous une heure). Arrondi à la minute. */
 export function formatDuration(minutes: number): string {
   if (!Number.isFinite(minutes) || minutes < 0) {

@@ -1,0 +1,154 @@
+import { clampDist, defaultStopMin, placeWaypoints } from '../core/aid/place';
+import { computeStats } from '../core/elevation/stats';
+import { normalizeClock } from '../core/format/time';
+import { GpxError, parseGpx } from '../core/gpx/parse';
+import { deserializeAids, deserializeTrack, serializeAids, serializeTrack } from '../core/save';
+import type { AidStation, Track } from '../core/types';
+
+const STORAGE_TRACK = 'trailplan:track';
+const STORAGE_AIDS = 'trailplan:aids';
+
+export type AidPatch = Partial<Pick<AidStation, 'name' | 'dist' | 'stopMin' | 'cutoff'>>;
+
+let idCounter = 0;
+const newId = () =>
+  globalThis.crypto?.randomUUID?.() ?? `aid-${Date.now().toString(36)}-${++idCounter}`;
+
+const byDist = (a: AidStation, b: AidStation) => a.dist - b.dist;
+
+/** État de la course chargée. Seule passerelle entre l'interface et la logique (src/core). */
+class CourseState {
+  fileName = $state<string | null>(null);
+  track = $state.raw<Track | null>(null);
+  /** Ravitos, toujours triés par distance. Remplacé en entier à chaque changement. */
+  aids = $state.raw<AidStation[]>([]);
+  error = $state<string | null>(null);
+  /** Problème de sauvegarde locale (stockage plein ou bloqué). */
+  saveError = $state<string | null>(null);
+  loading = $state(false);
+  /** Distance survolée (m) sur la carte ou le profil ; null = rien. Partagée pour la synchro. */
+  hoverDist = $state<number | null>(null);
+
+  stats = $derived(this.track ? computeStats(this.track) : null);
+  totalDist = $derived(this.track?.points.at(-1)?.dist ?? 0);
+
+  /**
+   * À appeler depuis les composants plutôt que `course.hoverDist = d` : une affectation
+   * de champ dans un composant fait croire à Svelte que tout `course` a changé, ce qui
+   * invalide `course.track` et reconstruit carte + profil à chaque survol (boucle infinie).
+   * Même règle pour tout le reste : toujours passer par une méthode.
+   */
+  setHover(dist: number | null): void {
+    this.hoverDist = dist;
+  }
+
+  /** Charge un GPX : remplace la trace et les ravitos (ceux du fichier). */
+  async loadFile(file: File): Promise<void> {
+    this.loading = true;
+    this.error = null;
+    try {
+      const track = parseGpx(await file.text());
+      const total = track.points.at(-1)?.dist ?? 0;
+      const stop = defaultStopMin(total);
+      this.track = track;
+      this.fileName = file.name;
+      this.hoverDist = null;
+      this.aids = placeWaypoints(track.points, track.waypoints).map((w) => ({
+        id: newId(),
+        name: w.name,
+        dist: w.dist,
+        stopMin: stop,
+        cutoff: null,
+        source: 'gpx' as const,
+        offset: w.offset,
+      }));
+      this.saveTrack();
+      this.saveAids();
+    } catch (e) {
+      this.error =
+        e instanceof GpxError
+          ? e.message
+          : "Impossible de lire ce fichier. Vérifie qu'il s'agit bien d'un GPX.";
+    } finally {
+      this.loading = false;
+    }
+  }
+
+  addAid(name: string, dist: number): void {
+    const aid: AidStation = {
+      id: newId(),
+      name: name.trim() || `Ravito ${this.aids.length + 1}`,
+      dist: clampDist(dist, this.totalDist),
+      stopMin: defaultStopMin(this.totalDist),
+      cutoff: null,
+      source: 'manual',
+      offset: 0,
+    };
+    this.aids = [...this.aids, aid].sort(byDist);
+    this.saveAids();
+  }
+
+  updateAid(id: string, patch: AidPatch): void {
+    this.aids = this.aids
+      .map((a) => {
+        if (a.id !== id) return a;
+        const next = { ...a };
+        if (patch.name !== undefined) next.name = patch.name.trim() || a.name;
+        if (patch.dist !== undefined) {
+          next.dist = clampDist(patch.dist, this.totalDist);
+          next.offset = 0; // repositionné à la main : sur la trace par définition
+        }
+        if (patch.stopMin !== undefined) next.stopMin = Math.max(0, Math.round(patch.stopMin));
+        if (patch.cutoff !== undefined) {
+          next.cutoff = patch.cutoff === null ? null : normalizeClock(patch.cutoff);
+        }
+        return next;
+      })
+      .sort(byDist);
+    this.saveAids();
+  }
+
+  removeAid(id: string): void {
+    this.aids = this.aids.filter((a) => a.id !== id);
+    this.saveAids();
+  }
+
+  /** Recharge la dernière course sauvegardée dans le navigateur. */
+  restore(): void {
+    const saved = deserializeTrack(this.storageGet(STORAGE_TRACK));
+    if (!saved) return;
+    this.track = saved.track;
+    this.fileName = saved.fileName;
+    this.aids = (deserializeAids(this.storageGet(STORAGE_AIDS)) ?? []).sort(byDist);
+  }
+
+  private saveTrack(): void {
+    if (this.track && this.fileName) {
+      this.storageSet(STORAGE_TRACK, serializeTrack(this.fileName, this.track));
+    }
+  }
+
+  private saveAids(): void {
+    this.storageSet(STORAGE_AIDS, serializeAids(this.aids));
+  }
+
+  private storageGet(key: string): string | null {
+    try {
+      return globalThis.localStorage?.getItem(key) ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  private storageSet(key: string, value: string): void {
+    try {
+      globalThis.localStorage?.setItem(key, value);
+      this.saveError = null;
+    } catch {
+      this.saveError =
+        'Sauvegarde impossible dans ce navigateur (stockage plein ou bloqué) : tout sera perdu en fermant la page.';
+    }
+  }
+}
+
+export const course = new CourseState();

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { formatDuration, formatPace, parsePace } from '../../src/core/format/time';
+import { parseDecimal } from '../../src/core/format/number';
+import { formatDuration, formatPace, normalizeClock, parsePace } from '../../src/core/format/time';
 
 describe('formatPace', () => {
   it('convertit les minutes décimales en m:ss', () => {
@@ -53,5 +54,37 @@ describe('formatDuration', () => {
   it('affiche les minutes seules sous une heure', () => {
     expect(formatDuration(45)).toBe('45 min');
     expect(formatDuration(0)).toBe('0 min');
+  });
+});
+
+describe('parseDecimal', () => {
+  it('accepte virgule, point et espaces', () => {
+    expect(parseDecimal('14,7')).toBe(14.7);
+    expect(parseDecimal(' 14.7 ')).toBe(14.7);
+    expect(parseDecimal('22')).toBe(22);
+    expect(parseDecimal('1 234,5')).toBe(1234.5);
+  });
+
+  it('rejette le reste', () => {
+    expect(parseDecimal('')).toBeNull();
+    expect(parseDecimal('km 3')).toBeNull();
+    expect(parseDecimal('1,2,3')).toBeNull();
+  });
+});
+
+describe('normalizeClock', () => {
+  it('normalise les formats courants', () => {
+    expect(normalizeClock('14:30')).toBe('14:30');
+    expect(normalizeClock('9:05')).toBe('09:05');
+    expect(normalizeClock('14h30')).toBe('14:30');
+    expect(normalizeClock('14h')).toBe('14:00');
+    expect(normalizeClock('7H')).toBe('07:00');
+  });
+
+  it('rejette les heures impossibles', () => {
+    expect(normalizeClock('24:00')).toBeNull();
+    expect(normalizeClock('12:60')).toBeNull();
+    expect(normalizeClock('midi')).toBeNull();
+    expect(normalizeClock('')).toBeNull();
   });
 });

@@ -18,7 +18,7 @@ Décisions validées à l'étape 1 (2026-11-30).
 | Calculs géo | Haversine maison |
 | Carte | Leaflet + tuiles OpenStreetMap (attribution affichée) |
 | Profil d'altitude | uPlot |
-| Tests | Vitest (+ happy-dom pour `DOMParser`) |
+| Tests | Vitest (+ jsdom pour `DOMParser` ; happy-dom ne lit pas les CDATA) |
 | Qualité | ESLint + Prettier |
 | Export | CSS `@media print` (A4 / bracelet) + CSV maison |
 | Sauvegarde | Stockage local du navigateur (dernière course) |
@@ -34,7 +34,7 @@ src/core/        logique pure TS, sans UI, testée
   types.ts       TrackPoint, Track, AidStation, PlanRow, PacingParams…
   gpx/           parse <trk>/<rte>/<wpt>, ele absente → null
   geo/           haversine, distance cumulée, ré-échantillonnage ~100 m, point le plus proche
-  elevation/     lissage par hystérésis (5 m par défaut), D+/D-, min/max
+  elevation/     moyenne glissante 200 m + hystérésis 5 m, D+/D-, min/max
   aid/           placement des ravitos le long de la trace
   pacing/        km-effort, Minetti + plancher, fatigue, répartition du temps
   plan/          lignes du plan (tronçons, cumuls, heures, marges)
@@ -75,14 +75,24 @@ Règle : `src/core` n'importe jamais `src/ui` ni `src/state`.
 
 ## Statistiques
 
-- Lissage de l'altitude par hystérésis, seuil 5 m.
+- Lissage de l'altitude : moyenne glissante sur **200 m de distance**, puis hystérésis sur les extrêmes, seuil **5 m**.
+  Calé sur La Thérèse (22,12 km, 387 m D+/D- officiels) : 399 / 395 m calculés (+3,1 % / +2,1 %).
+  Seule, l'hystérésis 5 m donne 428 m (+10,6 %). L'altitude lissée sert aussi aux pentes (étape 7).
+- Min / max : altitudes brutes du GPX.
 - Tolérance de test : D+ calculé à **±5 %** du D+ officiel.
 - GPX sans altitude : pas de D+ inventé, message clair, le modèle de temps se rabat sur la distance seule.
 
 ## Ravitos
 
-- Import des `<wpt>` ou ajout manuel (nom, km, durée d'arrêt, barrière horaire optionnelle).
-- Placement : point le plus proche de la trace **en avançant depuis le ravito précédent** (gère les boucles et les allers-retours), ou le km saisi s'il est donné.
+- Import automatique des `<wpt>` à l'ouverture du GPX (supprimables), ou ajout manuel (nom + km).
+- Placement d'un `<wpt>` : on cherche les **passages** de la trace à moins de 300 m, puis on prend le meilleur
+  passage **après le ravito précédent** (à 25 m près, le plus tôt). Gère boucles et allers-retours.
+  La Thérèse : le ravito tombe au km 14,68 (la trace passe aussi à < 300 m aux km 8,5 et 10,6).
+  Waypoint à plus de 300 m de la trace : placé au plus proche et signalé.
+- Arrêt par défaut : 2 min, 5 min si la course dépasse 50 km. Modifiable par ravito.
+- Barrière : heure d'horloge `HH:MM` (lendemain si avant l'heure de départ, géré à l'étape 7).
+- Sauvegarde locale (localStorage) : trace compactée (`trailplan:track`, ~25 octets/point) et ravitos
+  (`trailplan:aids`), rechargées à l'ouverture. Charger un autre GPX remplace la course.
 
 ## Étapes
 
