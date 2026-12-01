@@ -132,3 +132,26 @@ export function deserializeSettings(text: string | null): PaceSettings | null {
     return null;
   }
 }
+
+/** Nom et date de la course (en-tête d'impression). */
+export interface RaceInfo {
+  name: string;
+  /** Date "AAAA-MM-JJ" ; null si non saisie. */
+  date: string | null;
+}
+
+export function serializeRaceInfo(info: RaceInfo): string {
+  return JSON.stringify({ v: SAVE_VERSION, ...info });
+}
+
+export function deserializeRaceInfo(text: string | null): RaceInfo | null {
+  if (!text) return null;
+  try {
+    const s = JSON.parse(text) as Partial<RaceInfo> & { v?: number };
+    if (s.v !== SAVE_VERSION || typeof s.name !== 'string') return null;
+    const date = typeof s.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.date) ? s.date : null;
+    return { name: s.name, date };
+  } catch {
+    return null;
+  }
+}

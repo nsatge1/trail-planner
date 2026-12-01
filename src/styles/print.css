@@ -1,7 +1,231 @@
-/* Impression (A4 et bracelet) : rempli à l'étape 8. */
+/*
+ * Impression — design.md §6. Deux formats, choisis par les boutons du plan :
+ * <html data-print="a4|bracelet">. Sans choix (Cmd+P / Ctrl+P), c'est l'A4.
+ * Noir et blanc uniquement : aucun état ne dépend de la couleur.
+ */
+
+.tp-print {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
 
 @media print {
   body {
     background: var(--tp-surface);
+    color: var(--tp-text);
+  }
+
+  .screen-only {
+    display: none !important;
+  }
+
+  .tp-print {
+    display: block;
+    font-family: var(--tp-font-display);
+    font-variant-numeric: tabular-nums;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  html[data-print='bracelet'] .tp-print-a4,
+  html:not([data-print='bracelet']) .tp-print-bracelet {
+    display: none;
+  }
+
+  /* ── A4 : une seule page ─────────────────────────────── */
+
+  .tp-print-a4 {
+    font-family: var(--tp-font-text);
+    font-size: 10pt;
+    line-height: 1.25;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .a4-head {
+    margin-bottom: 4mm;
+    padding-bottom: 2mm;
+    border-bottom: 0.75pt solid var(--tp-text);
+  }
+
+  .a4-head h1 {
+    font-family: var(--tp-font-display);
+    font-size: 20pt;
+    line-height: 1.1;
+    font-weight: 700;
+  }
+
+  .a4-head p {
+    margin-top: 1mm;
+  }
+
+  .a4-profile {
+    position: relative;
+    height: 45mm;
+    margin: 6mm 0 4mm;
+  }
+
+  .a4-profile svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .a4-profile path {
+    fill: none;
+    stroke: var(--tp-text);
+    stroke-width: 1.2pt;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .a4-profile .aid-line {
+    stroke: var(--tp-text-subtle);
+    stroke-width: 0.5pt;
+    stroke-dasharray: 2 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .a4-profile .aid-label {
+    position: absolute;
+    top: -4.5mm;
+    transform: translateX(-50%);
+    font-family: var(--tp-font-display);
+    font-size: 8pt;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .a4-profile .ele-range {
+    position: absolute;
+    right: 0;
+    bottom: -4mm;
+    color: var(--tp-text-muted);
+    font-size: 8pt;
+  }
+
+  .a4-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .a4-table th {
+    padding: 1mm 1.5mm;
+    border-bottom: 1pt solid var(--tp-text);
+    font-family: var(--tp-font-display);
+    font-size: 9pt;
+    font-weight: 600;
+    text-transform: uppercase;
+    text-align: right;
+  }
+
+  .a4-table td {
+    padding: 1.2mm 1.5mm;
+    border-bottom: 0.5pt solid var(--tp-border);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .a4-table .name {
+    text-align: left;
+    white-space: normal;
+  }
+
+  .a4-table tbody tr:nth-child(even) {
+    background: var(--tp-surface-alt);
+  }
+
+  .a4-table .clock {
+    font-family: var(--tp-font-display);
+    font-size: 13pt;
+    font-weight: 700;
+  }
+
+  .a4-table tr.edge td {
+    font-weight: 700;
+  }
+
+  .tp-print-a4.dense {
+    font-size: 9pt;
+  }
+  .tp-print-a4.dense .a4-table td {
+    padding-block: 0.6mm;
+  }
+  .tp-print-a4.dense .a4-table .clock {
+    font-size: 11pt;
+  }
+
+  .a4-foot {
+    margin-top: 3mm;
+    color: var(--tp-text-muted);
+    font-size: 8pt;
+  }
+
+  /* ── Bracelet : bandes de 40 mm, traits de coupe ─────── */
+
+  .tp-print-bracelet {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 4mm;
+  }
+
+  .band {
+    width: 40mm;
+    max-height: 250mm;
+    padding: 2mm;
+    border: 0.75pt dashed var(--tp-text);
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .band-head {
+    margin-bottom: 1mm;
+    padding-bottom: 1mm;
+    border-bottom: 0.75pt solid var(--tp-text);
+    font-size: 9pt;
+    line-height: 1.15;
+  }
+
+  .band-name {
+    font-size: 11pt;
+    font-weight: 700;
+  }
+
+  .band table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .band th {
+    font-size: 9pt;
+    font-weight: 600;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  .band tbody {
+    border-top: 0.5pt solid var(--tp-text);
+  }
+
+  .b-name td {
+    padding-top: 0.8mm;
+    font-size: 9pt;
+    line-height: 1.1;
+  }
+
+  .b-vals td {
+    padding-bottom: 0.8mm;
+    font-size: 12pt;
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .band tbody.edge .b-name td {
+    font-weight: 700;
   }
 }

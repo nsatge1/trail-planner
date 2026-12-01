@@ -125,3 +125,9 @@ export function formatGrade(grade: number): string {
   if (p === 0) return '0 %';
   return `${p > 0 ? '+' : '−'}${Math.abs(p)} %`;
 }
+
+/** Heure compacte (bracelet) : "10:38", ou "01:30+1" le lendemain. */
+export function formatClockCompact(minutes: number): string {
+  const { time, day } = formatClock(minutes);
+  return day > 0 ? `${time}+${day}` : time;
+}

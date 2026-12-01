@@ -87,6 +87,18 @@ Détails (`src/core/time/`) :
   Marge = barrière − heure d'arrivée au ravito. Badge : ✓ ≥ 30 min, ! < 30 min, × négative.
 - Réglages sauvegardés (`trailplan:pace`). Charger un autre GPX efface le temps cible (garde allure, départ, réglages).
 
+## Plan, impression, export (étape 8)
+
+- Lignes : départ, ravitos, arrivée (`src/core/plan/table.ts`). D+/D- par tronçon : tranche de l'altitude lissée
+  puis hystérésis 5 m (même méthode que le total ; la somme peut différer de quelques mètres).
+  Tronçon = temps de course depuis le départ du point précédent (hors arrêts) ; cumul = arrêts compris.
+- Écran : tableau si le conteneur fait ≥ 720 px (requête de conteneur), cartes sinon.
+- Impression : `print.css`, format choisi par les boutons via `<html data-print="a4|bracelet">` (A4 par défaut, Cmd+P).
+  A4 : en-tête (nom, date, départ, distance, D+, temps, arrivée), profil SVG 45 mm, tableau ; resserré au-delà de 24 lignes.
+  Bracelet : bandes de 40 mm, 20 lignes max par bande, Km · Heure · Barrière, nom abrégé à 10 caractères.
+- CSV : `;`, virgule décimale, CRLF, BOM UTF-8 (Excel / Numbers en français). Fichier `plan-<nom>.csv`.
+- Nom (pré-rempli : nom du GPX, sinon du fichier) et date de la course sauvegardés (`trailplan:race`), remis à zéro par un nouveau GPX.
+
 ## Statistiques
 
 - Lissage de l'altitude : moyenne glissante sur **200 m de distance**, puis hystérésis sur les extrêmes, seuil **5 m**.

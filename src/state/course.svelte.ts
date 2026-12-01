@@ -4,10 +4,13 @@ import { normalizeClock } from '../core/format/time';
 import { GpxError, parseGpx } from '../core/gpx/parse';
 import {
   deserializeAids,
+  deserializeRaceInfo,
   deserializeSettings,
   deserializeTrack,
   serializeAids,
+  serializeRaceInfo,
   serializeSettings,
+  type RaceInfo,
   serializeTrack,
 } from '../core/save';
 import { MAX_COST_FLOOR, MIN_COST_FLOOR } from '../core/time/cost';
@@ -21,11 +24,17 @@ import {
   type PlanResult,
 } from '../core/time/plan';
 import { buildSegments, gradeAt } from '../core/time/segments';
+import { buildPlanTable } from '../core/plan/table';
 import type { AidStation, Track } from '../core/types';
 
 const STORAGE_TRACK = 'trailplan:track';
 const STORAGE_AIDS = 'trailplan:aids';
 const STORAGE_SETTINGS = 'trailplan:pace';
+const STORAGE_RACE = 'trailplan:race';
+
+/** Nom par défaut : celui du GPX, sinon le nom du fichier sans extension. */
+const defaultRaceName = (track: Track, fileName: string) =>
+  track.name?.trim() || fileName.replace(/\.gpx$/i, '');
 
 export type AidPatch = Partial<Pick<AidStation, 'name' | 'dist' | 'stopMin' | 'cutoff'>>;
 
@@ -48,6 +57,8 @@ class CourseState {
   /** Distance survolée (m) sur la carte ou le profil ; null = rien. Partagée pour la synchro. */
   hoverDist = $state<number | null>(null);
 
+  /** Nom et date de la course (en-tête d'impression, nom du CSV). */
+  race = $state.raw<RaceInfo>({ name: '', date: null });
   /** Allure, objectif, départ et réglages avancés. Remplacé en entier à chaque changement. */
   settings = $state.raw<PaceSettings>(DEFAULT_PACE_SETTINGS);
 
@@ -66,6 +77,12 @@ class CourseState {
   plan = $derived(this.planResult.ok ? this.planResult.plan : null);
   /** Heures de passage, dans l'ordre de `aids`. */
   schedule = $derived(this.plan ? aidSchedule(this.plan, this.aids, this.settings.startTime) : []);
+  /** Lignes du plan : départ, ravitos, arrivée. Vide sans plan. */
+  table = $derived(
+    this.plan && this.track
+      ? buildPlanTable(this.track, this.plan, this.aids, this.settings.startTime)
+      : [],
+  );
 
   /** Pente et temps écoulé au point `dist` (info-bulle du profil). */
   pointInfo(dist: number): { grade: number | null; elapsed: number | null } {
@@ -73,6 +90,16 @@ class CourseState {
       grade: this.segments && this.track?.hasElevation ? gradeAt(this.segments, dist) : null,
       elapsed: this.plan ? elapsedAt(this.plan, this.aids, dist) : null,
     };
+  }
+
+  updateRace(patch: Partial<RaceInfo>): void {
+    const next = { ...this.race, ...patch };
+    if (this.track && this.fileName && next.name.trim() === '') {
+      next.name = defaultRaceName(this.track, this.fileName);
+    }
+    next.name = next.name.trim();
+    this.race = next;
+    this.storageSet(STORAGE_RACE, serializeRaceInfo(next));
   }
 
   updateSettings(patch: Partial<PaceSettings>): void {
@@ -115,6 +142,7 @@ class CourseState {
       }));
       this.saveTrack();
       this.saveAids();
+      this.updateRace({ name: defaultRaceName(track, file.name), date: null });
       // Nouvelle course : l'objectif de l'ancienne n'a plus de sens (allure et départ gardés).
       if (this.settings.targetMin !== null) this.updateSettings({ targetMin: null });
     } catch (e) {
@@ -174,6 +202,10 @@ class CourseState {
     this.track = saved.track;
     this.fileName = saved.fileName;
     this.aids = (deserializeAids(this.storageGet(STORAGE_AIDS)) ?? []).sort(byDist);
+    this.race = deserializeRaceInfo(this.storageGet(STORAGE_RACE)) ?? {
+      name: defaultRaceName(saved.track, saved.fileName),
+      date: null,
+    };
   }
 
   private saveTrack(): void {

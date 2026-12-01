@@ -7,7 +7,11 @@
   import Section from './Section.svelte';
   import MapView from './MapView.svelte';
   import PaceForm from './PaceForm.svelte';
+  import PlanActions from './PlanActions.svelte';
   import PlanSummary from './PlanSummary.svelte';
+  import PlanTable from './PlanTable.svelte';
+  import PrintSheet from './PrintSheet.svelte';
+  import RaceForm from './RaceForm.svelte';
   import ProfileView from './ProfileView.svelte';
   import StatsGrid from './StatsGrid.svelte';
 
@@ -25,14 +29,14 @@
   }
 </script>
 
-<header class="header">
+<header class="header screen-only">
   <div class="wrap">
     <h1>TrailPlan</h1>
     <p class="tagline">Ton plan de course, ravito par ravito.</p>
   </div>
 </header>
 
-<main class="wrap layout">
+<main class="wrap layout screen-only">
   <div class="area-import">
     <Section id="import" title="Trace GPX">
       <DropZone
@@ -118,15 +122,36 @@
     </Section>
     <Section id="allure" title="Allure et objectif">
       {#if course.track}
+        <RaceForm race={course.race} onchange={(patch) => course.updateRace(patch)} />
         <PaceForm settings={course.settings} onchange={(patch) => course.updateSettings(patch)} />
         <PlanSummary result={course.planResult} startTime={course.settings.startTime} />
       {:else}
         <p class="empty">Charge un GPX pour calculer ton plan.</p>
       {/if}
     </Section>
-    <Section id="plan" title="Plan de course" />
+    <Section id="plan" title="Plan de course">
+      {#if course.table.length > 0}
+        <PlanTable rows={course.table} />
+        <PlanActions rows={course.table} raceName={course.race.name} />
+      {:else if course.track}
+        <p class="empty">Le plan apparaîtra dès que l'allure ou le temps cible sera saisi.</p>
+      {:else}
+        <p class="empty">Charge un GPX pour obtenir ton plan.</p>
+      {/if}
+    </Section>
   </div>
 </main>
+
+{#if course.track && course.stats && course.plan && course.table.length > 0}
+  <PrintSheet
+    race={course.race}
+    track={course.track}
+    stats={course.stats}
+    plan={course.plan}
+    rows={course.table}
+    startTime={course.settings.startTime}
+  />
+{/if}
 
 <style>
   .wrap {
