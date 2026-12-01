@@ -1,15 +1,28 @@
 <script lang="ts">
+  import { formatClockLabel, formatGrade, parseClock } from '../core/format/time';
   import { course } from '../state/course.svelte';
   import AidList from './AidList.svelte';
   import Alert from './Alert.svelte';
   import DropZone from './DropZone.svelte';
   import Section from './Section.svelte';
   import MapView from './MapView.svelte';
+  import PaceForm from './PaceForm.svelte';
+  import PlanSummary from './PlanSummary.svelte';
   import ProfileView from './ProfileView.svelte';
   import StatsGrid from './StatsGrid.svelte';
 
   // Passer par la méthode, jamais `course.hoverDist = d` ici (voir CourseState.setHover).
   const setHover = (d: number | null) => course.setHover(d);
+
+  /** Info-bulle du profil : pente du tronçon et heure de passage prévue. */
+  function pointInfo(dist: number) {
+    const { grade, elapsed } = course.pointInfo(dist);
+    const start = parseClock(course.settings.startTime) ?? 0;
+    return {
+      grade: grade === null ? null : formatGrade(grade),
+      time: elapsed === null ? null : formatClockLabel(start + elapsed),
+    };
+  }
 </script>
 
 <header class="header">
@@ -57,6 +70,7 @@
           aids={course.aids}
           hoverDist={course.hoverDist}
           onhover={setHover}
+          info={pointInfo}
         />
       {:else if course.track}
         <p class="empty">Pas d'altitude dans ce fichier : profil indisponible.</p>
@@ -93,6 +107,7 @@
         <AidList
           aids={course.aids}
           totalDist={course.totalDist}
+          schedule={course.schedule}
           onadd={(name, dist) => course.addAid(name, dist)}
           onchange={(id, patch) => course.updateAid(id, patch)}
           onremove={(id) => course.removeAid(id)}
@@ -101,7 +116,14 @@
         <p class="empty">Charge un GPX pour gérer les ravitos.</p>
       {/if}
     </Section>
-    <Section id="allure" title="Allure et objectif" />
+    <Section id="allure" title="Allure et objectif">
+      {#if course.track}
+        <PaceForm settings={course.settings} onchange={(patch) => course.updateSettings(patch)} />
+        <PlanSummary result={course.planResult} startTime={course.settings.startTime} />
+      {:else}
+        <p class="empty">Charge un GPX pour calculer ton plan.</p>
+      {/if}
+    </Section>
     <Section id="plan" title="Plan de course" />
   </div>
 </main>

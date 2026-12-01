@@ -32,6 +32,12 @@ describe('parsePace', () => {
     expect(parsePace('7')).toBe(7);
   });
 
+  it('deux chiffres après la virgule = secondes (5,30 = 5:30)', () => {
+    expect(parsePace('5,30')).toBe(5.5);
+    expect(parsePace('5.45')).toBe(5.75);
+    expect(parsePace('5,75')).toBeNull();
+  });
+
   it('rejette les saisies invalides', () => {
     expect(parsePace('')).toBeNull();
     expect(parsePace('abc')).toBeNull();

@@ -10,7 +10,7 @@
   let { id, title, children }: Props = $props();
 </script>
 
-<section class="section" aria-labelledby="{id}-title">
+<section {id} class="section" aria-labelledby="{id}-title">
   <h2 id="{id}-title">{title}</h2>
   {#if children}
     {@render children()}

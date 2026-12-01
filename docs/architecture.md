@@ -70,8 +70,22 @@ Règle : `src/core` n'importe jamais `src/ui` ni `src/state`.
 2. Trace découpée en segments de ~100 m. Pente i calculée **après lissage** de l'altitude, bornée à ±45 %.
 3. Coût Minetti : C(i) = 155.4i⁵ − 30.4i⁴ − 43.3i³ + 46.3i² + 19.5i + 3.6.
 4. Plancher de coût : C ≥ k × C(0), avec **k = 0,75 par défaut** (descente au plus ~1,33× plus rapide que le plat). Réglable de 0,5 à 1,0.
-5. Facteur de fatigue optionnel (ralentissement progressif avec la distance).
-6. Temps du segment = temps de course × coût(segment) / Σ coûts.
+5. Facteur de fatigue optionnel : coût × (1 + f × d / D), linéaire avec la distance.
+   f = allure plus lente de f à l'arrivée, à pente égale. **0 % par défaut** (désactivé), réglable de 0 à 20 %.
+6. Temps du segment = temps de course × coût(segment) × longueur / Σ.
+
+Détails (`src/core/time/`) :
+
+- Bornes des tronçons tous les 100 m (le dernier plus court) ; altitude lissée interpolée aux bornes.
+  Sans altitude : pente 0 partout, temps proportionnel à la distance.
+- La Thérèse à 6:00/km : 2 h 34, ravito (km 14,68) à 1 h 38 de course environ.
+- Heure de départ : **08:00 par défaut**.
+- Saisie d'allure : `6:00`, `6'00`, `6` ; deux chiffres après la virgule = secondes (`5,30` = 5:30/km),
+  un seul = décimales (`5,5` = 5:30/km). Temps cible : `4:30`, `4h30`, `4h`, `4`.
+- Barrières : première occurrence de l'heure ≥ heure de départ et ≥ barrière précédente
+  (avant le départ → lendemain ; courses sur plusieurs jours : les jours s'enchaînent).
+  Marge = barrière − heure d'arrivée au ravito. Badge : ✓ ≥ 30 min, ! < 30 min, × négative.
+- Réglages sauvegardés (`trailplan:pace`). Charger un autre GPX efface le temps cible (garde allure, départ, réglages).
 
 ## Statistiques
 

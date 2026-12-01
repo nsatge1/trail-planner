@@ -15,12 +15,13 @@ export function formatPace(minPerKm: number): string {
 }
 
 /**
- * Saisie d'allure → minutes décimales. Accepte "6:00", "6'00", "6.5", "6,5", "6".
- * Retourne null si la saisie est invalide.
+ * Saisie d'allure → minutes décimales. Accepte "6:00", "6'00", "6", et les décimales "6,5" / "6.5".
+ * Deux chiffres après le point ou la virgule sont des secondes, comme l'écrivent les coureurs :
+ * "5,30" = 5:30/km (et non 5,3 min). Retourne null si la saisie est invalide.
  */
 export function parsePace(input: string): number | null {
   const s = input.trim();
-  const mmss = /^(\d{1,2})\s*[:'’]\s*(\d{1,2})$/.exec(s);
+  const mmss = /^(\d{1,2})\s*[:'’]\s*(\d{1,2})$/.exec(s) ?? /^(\d{1,2})[.,](\d{2})$/.exec(s);
   if (mmss) {
     const min = Number(mmss[1]);
     const sec = Number(mmss[2]);
@@ -58,4 +59,69 @@ export function formatDuration(minutes: number): string {
   const m = total % 60;
   if (h === 0) return `${m} min`;
   return `${h} h ${String(m).padStart(2, '0')}`;
+}
+
+/** "HH:MM" (ou "14h30") → minutes depuis minuit. null si invalide. */
+export function parseClock(input: string): number | null {
+  const n = normalizeClock(input);
+  if (n === null) return null;
+  return Number(n.slice(0, 2)) * 60 + Number(n.slice(3));
+}
+
+/**
+ * Minutes depuis minuit du jour de départ → heure "HH:MM" + jour (0 = jour du départ).
+ * Arrondi à la minute. Ex. 1530 → { time: "01:30", day: 1 }.
+ */
+export function formatClock(minutes: number): { time: string; day: number } {
+  const total = Math.round(minutes);
+  const day = Math.floor(total / 1440);
+  const t = total - day * 1440;
+  const hh = String(Math.floor(t / 60)).padStart(2, '0');
+  const mm = String(t % 60).padStart(2, '0');
+  return { time: `${hh}:${mm}`, day };
+}
+
+/**
+ * Saisie d'une durée → minutes. Accepte "4:30", "4h30", "4 h 30", "4h", "4" (heures),
+ * "12:30:00" (h:mm:ss). null si invalide ou nulle.
+ */
+export function parseDuration(input: string): number | null {
+  const s = input.trim().toLowerCase();
+  const hms = /^(\d{1,3})\s*[:h]\s*(\d{1,2})?\s*(?:[:m']\s*(\d{1,2})?\s*(?:s)?)?$/.exec(s);
+  const hoursOnly = /^\d{1,3}([.,]\d+)?$/.test(s) ? Number(s.replace(',', '.')) * 60 : null;
+  let value: number | null = hoursOnly;
+  if (hms) {
+    const h = Number(hms[1]);
+    const m = hms[2] === undefined ? 0 : Number(hms[2]);
+    const sec = hms[3] === undefined ? 0 : Number(hms[3]);
+    if (m >= 60 || sec >= 60) return null;
+    value = h * 60 + m + sec / 60;
+  }
+  return value !== null && value > 0 ? value : null;
+}
+
+/** Écart signé en minutes → "+12 min", "−1 h 05", "0 min" (signe moins typographique). */
+export function formatSignedDuration(minutes: number): string {
+  const r = Math.round(minutes);
+  if (r === 0) return '0 min';
+  return `${r > 0 ? '+' : '−'}${formatDuration(Math.abs(r))}`;
+}
+
+/** Heure de passage lisible : "10:38", ou "01:30 (J+1)" le lendemain. */
+export function formatClockLabel(minutes: number): string {
+  const { time, day } = formatClock(minutes);
+  return day > 0 ? `${time} (J+${day})` : time;
+}
+
+/** Durée en minutes → saisie "h:mm" (champ temps cible). Ex. 270 → "4:30". */
+export function formatDurationInput(minutes: number): string {
+  const total = Math.round(minutes);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}
+
+/** Pente (fraction) → "+12 %", "−8 %", "0 %". */
+export function formatGrade(grade: number): string {
+  const p = Math.round(grade * 100);
+  if (p === 0) return '0 %';
+  return `${p > 0 ? '+' : '−'}${Math.abs(p)} %`;
 }

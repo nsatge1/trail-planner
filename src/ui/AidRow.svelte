@@ -1,18 +1,23 @@
 <script lang="ts">
   import { MAX_AID_OFFSET } from '../core/aid/place';
   import { formatKm, formatMeters, parseDecimal } from '../core/format/number';
+  import { formatClockLabel } from '../core/format/time';
+  import type { AidTiming } from '../core/time/plan';
   import type { AidStation } from '../core/types';
   import type { AidPatch } from '../state/course.svelte';
   import Alert from './Alert.svelte';
+  import MarginBadge from './MarginBadge.svelte';
 
   interface Props {
     aid: AidStation;
     totalDist: number;
+    /** Heures de passage ; absent tant qu'il n'y a pas de plan. */
+    timing?: AidTiming;
     onchange: (patch: AidPatch) => void;
     onremove: () => void;
   }
 
-  let { aid, totalDist, onchange, onremove }: Props = $props();
+  let { aid, totalDist, timing, onchange, onremove }: Props = $props();
 
   const kmOf = (dist: number) => formatKm(dist, 2);
 
@@ -114,6 +119,24 @@
     </div>
   </div>
 
+  {#if timing}
+    <div class="timing" data-testid="aid-timing">
+      <span class="passage">
+        <span class="t-label">Passage</span>
+        <strong class="clock">{formatClockLabel(timing.arrival)}</strong>
+        {#if aid.stopMin > 0}
+          <span class="leave">repart {formatClockLabel(timing.departure)}</span>
+        {/if}
+      </span>
+      {#if timing.margin !== null}
+        <span class="margin">
+          <span class="t-label">Marge</span>
+          <MarginBadge margin={timing.margin} />
+        </span>
+      {/if}
+    </div>
+  {/if}
+
   {#if kmError}
     <p class="field-error" id="{aid.id}-km-err">{kmError}</p>
   {/if}
@@ -150,6 +173,43 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--tp-space-3);
+  }
+
+  .timing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--tp-space-2) var(--tp-space-4);
+    padding-top: var(--tp-space-3);
+    border-top: var(--tp-border-w) solid var(--tp-border);
+  }
+
+  .passage,
+  .margin {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--tp-space-2);
+  }
+
+  .t-label {
+    color: var(--tp-text-subtle);
+    font-size: var(--tp-fs-label);
+    font-weight: var(--tp-fw-semibold);
+  }
+
+  .clock {
+    font-family: var(--tp-font-display);
+    font-size: var(--tp-fs-stat);
+    line-height: var(--tp-lh-stat);
+    font-weight: var(--tp-fw-bold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .leave {
+    color: var(--tp-text-muted);
+    font-size: var(--tp-fs-small);
+    font-variant-numeric: tabular-nums;
   }
 
   .remove {

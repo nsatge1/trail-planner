@@ -12,9 +12,11 @@
     aids: AidStation[];
     hoverDist: number | null;
     onhover: (dist: number | null) => void;
+    /** Pente et heure de passage au point survolé (déjà formatées) ; null = inconnu. */
+    info?: (dist: number) => { grade: string | null; time: string | null };
   }
 
-  let { track, aids, hoverDist, onhover }: Props = $props();
+  let { track, aids, hoverDist, onhover, info }: Props = $props();
 
   /** Nom court des ravitos sur le profil (design.md §5.9). */
   const AID_LABEL_MAX = 10;
@@ -38,7 +40,13 @@
   let userDriven = false;
   /** Dernière valeur émise ou reçue, pour ne pas renvoyer un survol inchangé. */
   let lastEmitted: number | null = null;
-  let tooltip = $state<{ x: number; km: string; ele: string } | null>(null);
+  let tooltip = $state<{
+    x: number;
+    km: string;
+    ele: string;
+    grade: string | null;
+    time: string | null;
+  } | null>(null);
 
   function height(): number {
     return Number.parseInt(cssVar('--tp-profile-h'), 10) || 160;
@@ -109,10 +117,13 @@
               return;
             }
             const p = pointAtDistance(t.points, u.posToVal(left, 'x') * 1000);
+            const extra = info?.(p.dist);
             tooltip = {
               x: left,
               km: fmtKmPrecise.format(p.dist / 1000),
               ele: p.ele === null ? '—' : formatMeters(p.ele),
+              grade: extra?.grade ?? null,
+              time: extra?.time ?? null,
             };
             // Seul un vrai pointeur sur le profil émet un survol.
             if (userDriven) emit(p.dist);
@@ -229,6 +240,12 @@
     >
       <span class="km">Km {tooltip.km}</span>
       <span class="ele">{tooltip.ele} m</span>
+      {#if tooltip.grade || tooltip.time}
+        <span class="extra">
+          {#if tooltip.grade}<span>Pente {tooltip.grade}</span>{/if}
+          {#if tooltip.time}<span>Passage <strong>{tooltip.time}</strong></span>{/if}
+        </span>
+      {/if}
     </div>
   {/if}
 </div>
@@ -276,6 +293,20 @@
     color: var(--tp-text-subtle);
     font-size: var(--tp-fs-small);
     line-height: var(--tp-lh-small);
+  }
+
+  .extra {
+    display: flex;
+    flex-direction: column;
+    color: var(--tp-text-muted);
+    font-size: var(--tp-fs-small);
+    line-height: var(--tp-lh-small);
+  }
+
+  .extra strong {
+    color: var(--tp-text);
+    font-family: var(--tp-font-display);
+    font-size: var(--tp-fs-label);
   }
 
   .ele {

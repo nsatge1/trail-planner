@@ -1,5 +1,6 @@
 <script lang="ts">
   import { formatKm, parseDecimal } from '../core/format/number';
+  import type { AidTiming } from '../core/time/plan';
   import type { AidStation } from '../core/types';
   import type { AidPatch } from '../state/course.svelte';
   import AidRow from './AidRow.svelte';
@@ -7,12 +8,15 @@
   interface Props {
     aids: AidStation[];
     totalDist: number;
+    schedule?: AidTiming[];
     onadd: (name: string, dist: number) => void;
     onchange: (id: string, patch: AidPatch) => void;
     onremove: (id: string) => void;
   }
 
-  let { aids, totalDist, onadd, onchange, onremove }: Props = $props();
+  let { aids, totalDist, schedule = [], onadd, onchange, onremove }: Props = $props();
+
+  let timingById = $derived(new Map(schedule.map((t) => [t.id, t])));
 
   let newName = $state('');
   let newKm = $state('');
@@ -43,6 +47,7 @@
       <AidRow
         {aid}
         {totalDist}
+        timing={timingById.get(aid.id)}
         onchange={(patch) => onchange(aid.id, patch)}
         onremove={() => onremove(aid.id)}
       />

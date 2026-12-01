@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { gpxAccept } from './fileAccept';
+
   interface Props {
     /** Nom du fichier chargé : la zone se réduit en barre. */
     fileName: string | null;
@@ -7,6 +9,11 @@
   }
 
   let { fileName, loading = false, onfile }: Props = $props();
+
+  const accept =
+    typeof navigator === 'undefined'
+      ? undefined
+      : gpxAccept(navigator.userAgent, navigator.maxTouchPoints ?? 0);
 
   let dragging = $state(false);
   let input: HTMLInputElement;
@@ -32,7 +39,7 @@
   bind:this={input}
   class="visually-hidden"
   type="file"
-  accept=".gpx,application/gpx+xml"
+  {accept}
   tabindex="-1"
   aria-hidden="true"
   onchange={(e) => {

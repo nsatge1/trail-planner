@@ -2,11 +2,30 @@ import { clampDist, defaultStopMin, placeWaypoints } from '../core/aid/place';
 import { computeStats } from '../core/elevation/stats';
 import { normalizeClock } from '../core/format/time';
 import { GpxError, parseGpx } from '../core/gpx/parse';
-import { deserializeAids, deserializeTrack, serializeAids, serializeTrack } from '../core/save';
+import {
+  deserializeAids,
+  deserializeSettings,
+  deserializeTrack,
+  serializeAids,
+  serializeSettings,
+  serializeTrack,
+} from '../core/save';
+import { MAX_COST_FLOOR, MIN_COST_FLOOR } from '../core/time/cost';
+import {
+  aidSchedule,
+  computePlan,
+  DEFAULT_PACE_SETTINGS,
+  elapsedAt,
+  MAX_FATIGUE,
+  type PaceSettings,
+  type PlanResult,
+} from '../core/time/plan';
+import { buildSegments, gradeAt } from '../core/time/segments';
 import type { AidStation, Track } from '../core/types';
 
 const STORAGE_TRACK = 'trailplan:track';
 const STORAGE_AIDS = 'trailplan:aids';
+const STORAGE_SETTINGS = 'trailplan:pace';
 
 export type AidPatch = Partial<Pick<AidStation, 'name' | 'dist' | 'stopMin' | 'cutoff'>>;
 
@@ -29,8 +48,40 @@ class CourseState {
   /** Distance survolée (m) sur la carte ou le profil ; null = rien. Partagée pour la synchro. */
   hoverDist = $state<number | null>(null);
 
+  /** Allure, objectif, départ et réglages avancés. Remplacé en entier à chaque changement. */
+  settings = $state.raw<PaceSettings>(DEFAULT_PACE_SETTINGS);
+
   stats = $derived(this.track ? computeStats(this.track) : null);
   totalDist = $derived(this.track?.points.at(-1)?.dist ?? 0);
+  /** Tronçons de 100 m : ne dépendent que de la trace. */
+  segments = $derived(this.track ? buildSegments(this.track) : null);
+  planResult: PlanResult = $derived(
+    this.segments
+      ? computePlan(
+          { segments: this.segments, gain: this.stats?.gain ?? null, aids: this.aids },
+          this.settings,
+        )
+      : { ok: false, error: null },
+  );
+  plan = $derived(this.planResult.ok ? this.planResult.plan : null);
+  /** Heures de passage, dans l'ordre de `aids`. */
+  schedule = $derived(this.plan ? aidSchedule(this.plan, this.aids, this.settings.startTime) : []);
+
+  /** Pente et temps écoulé au point `dist` (info-bulle du profil). */
+  pointInfo(dist: number): { grade: number | null; elapsed: number | null } {
+    return {
+      grade: this.segments && this.track?.hasElevation ? gradeAt(this.segments, dist) : null,
+      elapsed: this.plan ? elapsedAt(this.plan, this.aids, dist) : null,
+    };
+  }
+
+  updateSettings(patch: Partial<PaceSettings>): void {
+    const next = { ...this.settings, ...patch };
+    next.costFloor = Math.min(Math.max(next.costFloor, MIN_COST_FLOOR), MAX_COST_FLOOR);
+    next.fatigue = Math.min(Math.max(next.fatigue, 0), MAX_FATIGUE);
+    this.settings = next;
+    this.storageSet(STORAGE_SETTINGS, serializeSettings(next));
+  }
 
   /**
    * À appeler depuis les composants plutôt que `course.hoverDist = d` : une affectation
@@ -64,6 +115,8 @@ class CourseState {
       }));
       this.saveTrack();
       this.saveAids();
+      // Nouvelle course : l'objectif de l'ancienne n'a plus de sens (allure et départ gardés).
+      if (this.settings.targetMin !== null) this.updateSettings({ targetMin: null });
     } catch (e) {
       this.error =
         e instanceof GpxError
@@ -115,6 +168,7 @@ class CourseState {
 
   /** Recharge la dernière course sauvegardée dans le navigateur. */
   restore(): void {
+    this.settings = deserializeSettings(this.storageGet(STORAGE_SETTINGS)) ?? DEFAULT_PACE_SETTINGS;
     const saved = deserializeTrack(this.storageGet(STORAGE_TRACK));
     if (!saved) return;
     this.track = saved.track;

@@ -4,6 +4,8 @@
  */
 import { cumulativeDistances } from './geo/distance';
 import { normalizeClock } from './format/time';
+import { MAX_COST_FLOOR, MIN_COST_FLOOR } from './time/cost';
+import { DEFAULT_PACE_SETTINGS, MAX_FATIGUE, type PaceSettings } from './time/plan';
 import type { AidStation, Track } from './types';
 
 /** À incrémenter si le format change : les anciennes sauvegardes sont alors ignorées. */
@@ -100,6 +102,32 @@ export function deserializeAids(text: string | null): AidStation[] | null {
     const s = JSON.parse(text) as Partial<SavedAids>;
     if (s.v !== SAVE_VERSION || !Array.isArray(s.aids)) return null;
     return s.aids.filter(isAid);
+  } catch {
+    return null;
+  }
+}
+
+/** Réglages d'allure : validés champ par champ, les valeurs invalides reprennent leur défaut. */
+export function serializeSettings(s: PaceSettings): string {
+  return JSON.stringify({ v: SAVE_VERSION, ...s });
+}
+
+export function deserializeSettings(text: string | null): PaceSettings | null {
+  if (!text) return null;
+  try {
+    const s = JSON.parse(text) as Partial<PaceSettings> & { v?: number };
+    if (s.v !== SAVE_VERSION) return null;
+    const d = DEFAULT_PACE_SETTINGS;
+    const positive = (x: unknown) => (isNum(x) && x > 0 ? x : null);
+    const within = (x: unknown, min: number, max: number, fallback: number) =>
+      isNum(x) && x >= min && x <= max ? x : fallback;
+    return {
+      startTime: (typeof s.startTime === 'string' && normalizeClock(s.startTime)) || d.startTime,
+      flatPace: positive(s.flatPace),
+      targetMin: positive(s.targetMin),
+      costFloor: within(s.costFloor, MIN_COST_FLOOR, MAX_COST_FLOOR, d.costFloor),
+      fatigue: within(s.fatigue, 0, MAX_FATIGUE, d.fatigue),
+    };
   } catch {
     return null;
   }
