@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Couleurs de docs/design.md : orange balise #FF6A13, encre #111111, papier #FFFFFF -->
+  <rect width="512" height="512" fill="#FF6A13"/>
+  <g transform="translate(256 256) scale(0.82) translate(-256 -284)">
+  <path d="M56 400 L200 168 L264 268 L328 196 L456 400 Z" fill="#111111"/>
+  <path d="M200 168 L228 213 L204 229 L180 200 Z M328 196 L356 238 L334 250 L312 222 Z" fill="#FFFFFF"/>
+  <path d="M120 400 C170 360 250 372 280 330 C305 296 360 300 392 268" fill="none" stroke="#FF6A13" stroke-width="14" stroke-linecap="round" stroke-dasharray="2 26"/>
+</g>
+</svg>

@@ -132,6 +132,16 @@ Détails (`src/core/time/`) :
 8. Tableau + export (impression A4 / bracelet, CSV)
 9. Finitions design + déploiement GitHub Pages
 
+## Déploiement et hors-ligne (étape 9)
+
+- GitHub Pages via GitHub Actions (`.github/workflows/deploy.yml`) : tests, types, lint, build, puis publication.
+  Prérequis : Settings → Pages → Source « GitHub Actions ». URL : https://nsatge1.github.io/trail-planner/
+- Hors-ligne : `vite-plugin-pwa` (Workbox) met en cache l'appli (~470 Ko, polices latin seul) ; mise à jour
+  automatique au chargement suivant. Les tuiles de carte ne sont pas mises en cache (règles d'usage OSM).
+- Icônes : `public/icon.svg` (source), PNG 192/512 et `apple-touch-icon.png` générés avec `sips` (macOS) :
+  `sips -s format png public/icon.svg --out public/icon-512.png -z 512 512`.
+- « Nouvelle course » efface trace, ravitos et nom (allure et réglages gardés).
+
 ## Après le MVP
 
 - **Niveau Betrail** : estimer l'allure ou le temps à partir de l'indice Betrail du coureur et de ses résultats passés sur betrail.run. À étudier : il n'y a probablement pas d'API publique, donc la saisie manuelle de l'indice est la piste la plus probable (sans scraping, sans clé).

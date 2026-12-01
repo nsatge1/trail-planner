@@ -194,6 +194,24 @@ class CourseState {
     this.saveAids();
   }
 
+  /** Efface la course (trace, ravitos, nom, temps cible). Allure, départ et réglages sont gardés. */
+  reset(): void {
+    this.track = null;
+    this.fileName = null;
+    this.aids = [];
+    this.race = { name: '', date: null };
+    this.error = null;
+    this.hoverDist = null;
+    if (this.settings.targetMin !== null) this.updateSettings({ targetMin: null });
+    for (const key of [STORAGE_TRACK, STORAGE_AIDS, STORAGE_RACE]) {
+      try {
+        globalThis.localStorage?.removeItem(key);
+      } catch {
+        // stockage bloqué : rien à effacer
+      }
+    }
+  }
+
   /** Recharge la dernière course sauvegardée dans le navigateur. */
   restore(): void {
     this.settings = deserializeSettings(this.storageGet(STORAGE_SETTINGS)) ?? DEFAULT_PACE_SETTINGS;

@@ -18,6 +18,16 @@
   // Passer par la méthode, jamais `course.hoverDist = d` ici (voir CourseState.setHover).
   const setHover = (d: number | null) => course.setHover(d);
 
+  function confirmReset() {
+    if (
+      window.confirm(
+        'Effacer cette course (trace, ravitos, nom) ? Ton allure et tes réglages sont gardés.',
+      )
+    ) {
+      course.reset();
+    }
+  }
+
   /** Info-bulle du profil : pente du tronçon et heure de passage prévue. */
   function pointInfo(dist: number) {
     const { grade, elapsed } = course.pointInfo(dist);
@@ -49,6 +59,23 @@
       {/if}
       {#if course.saveError}
         <Alert kind="warn">{course.saveError}</Alert>
+      {/if}
+      {#if course.track}
+        <button type="button" class="btn btn-ghost reset" onclick={confirmReset}>
+          Nouvelle course
+        </button>
+      {:else}
+        <ol class="steps">
+          <li>
+            <strong>Charge le GPX</strong> de ta course (site de l'organisation, Strava, ta montre…).
+          </li>
+          <li><strong>Vérifie les ravitos</strong> : temps d'arrêt et barrières horaires.</li>
+          <li>
+            <strong>Entre ton allure</strong> sur le plat ou ton temps cible : tu obtiens tes heures de
+            passage, à imprimer en A4 ou en bracelet.
+          </li>
+        </ol>
+        <p class="privacy">Tout reste dans ton navigateur : aucun fichier n'est envoyé.</p>
       {/if}
     </Section>
   </div>
@@ -169,6 +196,29 @@
 
   .tagline {
     color: var(--tp-text-muted);
+  }
+
+  .reset {
+    align-self: flex-start;
+  }
+
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tp-space-2);
+    margin: 0;
+    padding-left: var(--tp-space-5);
+    color: var(--tp-text-muted);
+  }
+
+  .steps strong {
+    color: var(--tp-text);
+  }
+
+  .privacy {
+    color: var(--tp-text-subtle);
+    font-size: var(--tp-fs-small);
+    line-height: var(--tp-lh-small);
   }
 
   .empty {

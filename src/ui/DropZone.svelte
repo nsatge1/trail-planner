@@ -15,6 +15,10 @@
       ? undefined
       : gpxAccept(navigator.userAgent, navigator.maxTouchPoints ?? 0);
 
+  /** Écran tactile : pas de glisser-déposer, on invite à choisir le fichier. */
+  const isTouch =
+    typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches === true;
+
   let dragging = $state(false);
   let input: HTMLInputElement;
 
@@ -84,7 +88,13 @@
         stroke-linejoin="round"
       />
     </svg>
-    <p class="hint">{loading ? 'Lecture du fichier…' : 'Glisse ton fichier GPX ici'}</p>
+    <p class="hint">
+      {loading
+        ? 'Lecture du fichier…'
+        : isTouch
+          ? 'Choisis le fichier GPX de ta course'
+          : 'Glisse ton fichier GPX ici'}
+    </p>
     <button
       type="button"
       class="btn btn-secondary"

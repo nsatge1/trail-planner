@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { flushSync, mount, unmount } from 'svelte';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../src/ui/App.svelte';
 import { course } from '../../src/state/course.svelte';
 
@@ -111,5 +111,27 @@ describe('Ravitos', () => {
     expect(course.fileName).toBe('la_therese.gpx');
     expect(course.track?.points).toHaveLength(582);
     expect(course.aids).toEqual(savedAids);
+  });
+
+  it('« Nouvelle course » efface tout après confirmation', () => {
+    const reset = () =>
+      ([...document.querySelectorAll('button')] as HTMLButtonElement[])
+        .find((b) => b.textContent?.includes('Nouvelle course'))!
+        .click();
+
+    vi.spyOn(window, 'confirm').mockReturnValueOnce(false);
+    reset();
+    flushSync();
+    expect(course.track).not.toBeNull();
+
+    vi.spyOn(window, 'confirm').mockReturnValueOnce(true);
+    reset();
+    flushSync();
+    expect(course.track).toBeNull();
+    expect(course.aids).toEqual([]);
+    expect(localStorage.getItem('trailplan:track')).toBeNull();
+    expect(localStorage.getItem('trailplan:aids')).toBeNull();
+    expect(document.querySelector('.steps')).not.toBeNull(); // mode d'emploi réaffiché
+    vi.restoreAllMocks();
   });
 });
