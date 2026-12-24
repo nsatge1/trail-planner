@@ -142,6 +142,20 @@ Détails (`src/core/time/`) :
   `sips -s format png public/icon.svg --out public/icon-512.png -z 512 512`.
 - « Nouvelle course » efface trace, ravitos et nom (allure et réglages gardés).
 
+## Comparaison Betrail
+
+API non officielle de betrail.run, appelée depuis le navigateur (CORS ouvert, sans compte, donc top 10 seulement) :
+
+- `GET /api/runner/search?queryString=…` : courses (`close_events`, champ `trail_alias`) ;
+- `GET /api/trail/{alias}` : éditions (`events`) et leurs distances (`races` : `id`, `distance`, `elevation`, `finishers`) ;
+- `GET /api/race/{id}/results` : top 10 (`result_seconds`, `position`, `performance` = indice) et `count`.
+
+- `src/core/betrail/model.ts` (pur, testé) : lecture défensive des réponses, distance la plus proche du GPX, 5 dernières éditions avec résultats, comparaison.
+- **Indice estimé** : sur une course, indice × chrono (s) ≈ constante (médiane sur le top 10) ; indice prévu = constante ÷ chrono prévu.
+- `src/core/betrail/api.ts` : les 3 appels (délai 10 s, messages en français). Seul endroit qui dépend de Betrail.
+- `src/state/betrail.svelte.ts` : état, sauvegardé dans `trailplan:betrail` (chronos et indices seulement, jamais les noms) ; effacé par « Nouvelle course » ou un nouveau GPX.
+- Écran seulement, pas imprimé. Fixtures anonymisées dans `tests/fixtures/betrail/`.
+
 ## Après le MVP
 
-- **Niveau Betrail** : estimer l'allure ou le temps à partir de l'indice Betrail du coureur et de ses résultats passés sur betrail.run. À étudier : il n'y a probablement pas d'API publique, donc la saisie manuelle de l'indice est la piste la plus probable (sans scraping, sans clé).
+- **Relais Betrail (option C)** : si l'accès direct est bloqué un jour, un petit relais gratuit (Cloudflare Worker).

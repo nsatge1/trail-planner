@@ -1,8 +1,10 @@
 <script lang="ts">
   import { formatClockLabel, formatGrade, parseClock } from '../core/format/time';
+  import { betrail } from '../state/betrail.svelte';
   import { course } from '../state/course.svelte';
   import AidList from './AidList.svelte';
   import Alert from './Alert.svelte';
+  import BetrailPanel from './BetrailPanel.svelte';
   import DropZone from './DropZone.svelte';
   import Section from './Section.svelte';
   import MapView from './MapView.svelte';
@@ -25,7 +27,14 @@
       )
     ) {
       course.reset();
+      betrail.clear();
     }
+  }
+
+  /** Nouveau GPX : la comparaison Betrail de l'ancienne course n'a plus de sens. */
+  async function loadFile(file: File) {
+    await course.loadFile(file);
+    if (!course.error) betrail.clear();
   }
 
   /** Info-bulle du profil : pente du tronçon et heure de passage prévue. */
@@ -49,11 +58,7 @@
 <main class="wrap layout screen-only">
   <div class="area-import">
     <Section id="import" title="Trace GPX">
-      <DropZone
-        fileName={course.fileName}
-        loading={course.loading}
-        onfile={(f) => course.loadFile(f)}
-      />
+      <DropZone fileName={course.fileName} loading={course.loading} onfile={loadFile} />
       {#if course.error}
         <Alert kind="error">{course.error}</Alert>
       {/if}
@@ -166,6 +171,15 @@
         <p class="empty">Charge un GPX pour obtenir ton plan.</p>
       {/if}
     </Section>
+    {#if course.track}
+      <Section id="betrail" title="Comparer sur Betrail">
+        <BetrailPanel
+          defaultQuery={course.race.name}
+          gpxKm={course.totalDist > 0 ? course.totalDist / 1000 : null}
+          plannedMin={course.plan?.totalMin ?? null}
+        />
+      </Section>
+    {/if}
   </div>
 </main>
 

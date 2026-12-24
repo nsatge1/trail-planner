@@ -9,6 +9,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
 import './styles/print.css';
+import { betrail } from './state/betrail.svelte';
 import { course } from './state/course.svelte';
 import App from './ui/App.svelte';
 
@@ -17,6 +18,7 @@ if (!target) throw new Error('#app introuvable');
 
 // Reprend la dernière course sauvegardée dans le navigateur.
 course.restore();
+betrail.restore();
 
 // Hors ligne : met l'appli en cache ; une nouvelle version s'installe d'elle-même au prochain chargement.
 registerSW({ immediate: true });

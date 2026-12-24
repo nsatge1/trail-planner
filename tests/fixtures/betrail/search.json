@@ -1,0 +1,55 @@
+{
+  "body": [
+    {
+      "match": false,
+      "close_runners": [
+        {
+          "_index": "btrunners",
+          "_type": "runner",
+          "_id": "1",
+          "_source": { "ruid": "1", "alias": "coureur.anonyme", "title": "COUREUR ANONYME" }
+        }
+      ],
+      "close_total": 0
+    },
+    {
+      "match": false,
+      "close_events": [
+        {
+          "evid": "15748230",
+          "event_title": "La Sans Raison - 2026",
+          "event_alias": "2026",
+          "date": 1795305600000,
+          "trid": "958664",
+          "trail_title": "LA SANS RAISON",
+          "place": "Vélizy",
+          "country": "FR",
+          "trail_alias": "la.sans.raison",
+          "hide": 0
+        },
+        {
+          "evid": "14000000",
+          "event_title": "La Sans Raison - 2025",
+          "event_alias": "2025",
+          "date": 1763856000000,
+          "trid": "958664",
+          "trail_title": "LA SANS RAISON",
+          "place": "Vélizy",
+          "trail_alias": "la.sans.raison",
+          "hide": 0
+        },
+        {
+          "evid": "13000000",
+          "event_title": "Trail Sans Nom - 2025",
+          "event_alias": "2025",
+          "date": 1760000000000,
+          "trail_title": "TRAIL SANS NOM",
+          "place": "Ailleurs",
+          "trail_alias": "trail.sans.nom",
+          "hide": 0
+        }
+      ],
+      "close_total": 0
+    }
+  ]
+}

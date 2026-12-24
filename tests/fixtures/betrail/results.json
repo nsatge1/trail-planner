@@ -1,0 +1,235 @@
+{
+ "body": [
+  {
+   "id": 17647548,
+   "ruid": 1000,
+   "raid": 15752883,
+   "gender": 0,
+   "result_seconds": 5520,
+   "performance": 60.15,
+   "points": null,
+   "pts": 40,
+   "date": 1795305600,
+   "runner": {
+    "ruid": 1000,
+    "title": "COUREUR 1",
+    "alias": "coureur.1",
+    "hide": 0
+   },
+   "result_hms": "1:32:00",
+   "position": 1,
+   "d4": {
+    "performance": 64.15,
+    "pts": 46
+   }
+  },
+  {
+   "id": 17647549,
+   "ruid": 1001,
+   "raid": 15752883,
+   "gender": 0,
+   "result_seconds": 5525,
+   "performance": 60.1,
+   "points": null,
+   "pts": 40,
+   "date": 1795305600,
+   "runner": {
+    "ruid": 1001,
+    "title": "COUREUR 2",
+    "alias": "coureur.2",
+    "hide": 0
+   },
+   "result_hms": "1:32:05",
+   "position": 2,
+   "d4": {
+    "performance": 64.1,
+    "pts": 46
+   }
+  },
+  {
+   "id": 17647550,
+   "ruid": 1002,
+   "raid": 15752883,
+   "gender": 0,
+   "result_seconds": 5570,
+   "performance": 59.61,
+   "points": null,
+   "pts": 40,
+   "date": 1795305600,
+   "runner": {
+    "ruid": 1002,
+    "title": "COUREUR 3",
+    "alias": "coureur.3",
+    "hide": 0
+   },
+   "result_hms": "1:32:50",
+   "position": 3,
+   "d4": {
+    "performance": 63.61,
+    "pts": 46
+   }
+  },
+  {
+   "id": 17647551,
+   "ruid": 1003,
+   "raid": 15752883,
+   "gender": 0,
+   "result_seconds": 5607,
+   "performance": 59.22,
+   "points": null,
+   "pts": 40,
+   "date": 1795305600,
+   "runner": {
+    "ruid": 1003,
+    "title": "COUREUR 4",
+    "alias": "coureur.4",
+    "hide": 0
+   },
+   "result_hms": "1:33:27",
+   "position": 4,
+   "d4": {
+    "performance": 63.22,
+    "pts": 46
+   }
+  },
+  {
+   "id": 17647552,
+   "ruid": 1004,
+   "raid": 15752883,
+   "gender": 0,
+   "result_seconds": 5629,
+   "performance": 58.99,
+   "points": null,
+   "pts": 40,
+   "date": 1795305600,
+   "runner": {
+    "ruid": 1004,
+    "title": "COUREUR 5",
+    "alias": "coureur.5",
+    "hide": 0
+   },
+   "result_hms": "1:33:49",
+   "position": 5,
+   "d4": {
+    "performance": 62.99,
+    "pts": 46
+   }
+  },
+  {
+   "id": 17647553,
+   "ruid": 1005,
+   "raid": 15752883,
+   "gender": 0,
+   "result_seconds": 5651,
+   "performance": 58.76,
+   "points": null,
+   "pts": 40,
+   "date": 1795305600,
+   "runner": {
+    "ruid": 1005,
+    "title": "COUREUR 6",
+    "alias": "coureur.6",
+    "hide": 0
+   },
+   "result_hms": "1:34:11",
+   "position": 6,
+   "d4": {
+    "performance": 62.76,
+    "pts": 46
+   }
+  },
+  {
+   "id": 17647554,
+   "ruid": 1006,
+   "raid": 15752883,
+   "gender": 0,
+   "result_seconds": 6087,
+   "performance": 54.55,
+   "points": null,
+   "pts": 40,
+   "date": 1795305600,
+   "runner": {
+    "ruid": 1006,
+    "title": "COUREUR 7",
+    "alias": "coureur.7",
+    "hide": 0
+   },
+   "result_hms": "1:41:27",
+   "position": 7,
+   "d4": {
+    "performance": 58.55,
+    "pts": 46
+   }
+  },
+  {
+   "id": 17647555,
+   "ruid": 1007,
+   "raid": 15752883,
+   "gender": 0,
+   "result_seconds": 6152,
+   "performance": 53.97,
+   "points": null,
+   "pts": 40,
+   "date": 1795305600,
+   "runner": {
+    "ruid": 1007,
+    "title": "COUREUR 8",
+    "alias": "coureur.8",
+    "hide": 0
+   },
+   "result_hms": "1:42:32",
+   "position": 8,
+   "d4": {
+    "performance": 57.97,
+    "pts": 46
+   }
+  },
+  {
+   "id": 17647556,
+   "ruid": 1008,
+   "raid": 15752883,
+   "gender": 0,
+   "result_seconds": 6159,
+   "performance": 53.91,
+   "points": null,
+   "pts": 40,
+   "date": 1795305600,
+   "runner": {
+    "ruid": 1008,
+    "title": "COUREUR 9",
+    "alias": "coureur.9",
+    "hide": 0
+   },
+   "result_hms": "1:42:39",
+   "position": 9,
+   "d4": {
+    "performance": 57.91,
+    "pts": 46
+   }
+  },
+  {
+   "id": 17647557,
+   "ruid": 1009,
+   "raid": 15752883,
+   "gender": 0,
+   "result_seconds": 6164,
+   "performance": 53.87,
+   "points": null,
+   "pts": 40,
+   "date": 1795305600,
+   "runner": {
+    "ruid": 1009,
+    "title": "COUREUR 10",
+    "alias": "coureur.10",
+    "hide": 0
+   },
+   "result_hms": "1:42:44",
+   "position": 10,
+   "d4": {
+    "performance": 57.87,
+    "pts": 46
+   }
+  }
+ ],
+ "count": 510
+}

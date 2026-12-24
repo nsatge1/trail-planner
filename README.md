@@ -16,6 +16,7 @@ et obtiens tes heures de passage, à imprimer (A4 ou bracelet) ou à garder sur 
 - Carte OpenStreetMap / OpenTopoMap et profil d'altitude synchronisés.
 - Plan : heure de passage, temps par tronçon, barrières horaires et marges.
 - Export : impression A4 sur une page, bracelet de 40 mm, CSV (Excel / Numbers).
+- Comparaison Betrail : chronos du top 10 des éditions précédentes et indice Betrail estimé pour ton chrono prévu.
 
 ## Modèle de temps
 

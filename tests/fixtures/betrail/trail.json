@@ -1,0 +1,93 @@
+{
+  "body": {
+    "id": 958664,
+    "title": "La Sans Raison",
+    "place": "Vélizy",
+    "country": "FR",
+    "alias": "la.sans.raison",
+    "events": [
+      {
+        "id": 13500000,
+        "title": "La Sans Raison - 2020",
+        "alias": "2020",
+        "date": 1604185200,
+        "canceled": 1,
+        "races": [
+          { "id": 13500001, "alias": "22km", "race_name": "La Sans Raison", "distance": 22 }
+        ]
+      },
+      {
+        "id": 14000000,
+        "title": "La Sans Raison - 2025",
+        "alias": "2025",
+        "date": 1763856000,
+        "canceled": 0,
+        "races": [
+          {
+            "id": 14000001,
+            "alias": "10km",
+            "race_name": "La Laise",
+            "distance": 10,
+            "elevation": 170,
+            "finishers": 190
+          },
+          {
+            "id": 14000002,
+            "alias": "22km",
+            "race_name": "La Sans Raison",
+            "distance": 22,
+            "elevation": 440,
+            "finishers": 480
+          }
+        ]
+      },
+      {
+        "id": 15748230,
+        "title": "La Sans Raison - 2026",
+        "alias": "2026",
+        "date": 1795305600,
+        "canceled": 0,
+        "races": [
+          {
+            "finishers": 206,
+            "id": 15752884,
+            "title": "La Sans Raison - 2026 - 10km | La Laise",
+            "race_name": "La Laise",
+            "distance": 10,
+            "flat_distance": 13,
+            "elevation": 180,
+            "alias": "10km",
+            "canceled": 0,
+            "results": [{ "id": 1, "rank_scratch": 1, "performance": 6204 }]
+          },
+          {
+            "finishers": 510,
+            "id": 15752883,
+            "title": "La Sans Raison - 2026 - 22km",
+            "race_name": "La Sans Raison",
+            "distance": 22,
+            "elevation": 450,
+            "alias": "22km",
+            "canceled": 0
+          }
+        ]
+      },
+      {
+        "id": 16000000,
+        "title": "La Sans Raison - 2027",
+        "alias": "2027",
+        "date": 1826841600,
+        "canceled": 0,
+        "races": [
+          {
+            "id": 16000001,
+            "alias": "22km",
+            "race_name": "La Sans Raison",
+            "distance": 22,
+            "finishers": 0
+          }
+        ]
+      }
+    ]
+  }
+}
