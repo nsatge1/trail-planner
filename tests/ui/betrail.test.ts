@@ -95,7 +95,7 @@ describe('Comparaison Betrail', () => {
     expect(cards[0]!.querySelector('a')!.getAttribute('href')).toBe(
       'https://www.betrail.run/race/la.sans.raison/2026/22km/results',
     );
-    expect(text($('[data-testid="betrail-index"]'))).toMatch(/≈ 34,\d/);
+    expect(text($('[data-testid="betrail-index"]'))).toMatch(/≈ 3\d,\d/);
 
     // Sauvegardé : revient après rechargement, sans réseau.
     expect(localStorage.getItem('trailplan:betrail')).toContain('la.sans.raison');

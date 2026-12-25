@@ -150,7 +150,7 @@ API non officielle de betrail.run, appelée depuis le navigateur (CORS ouvert, s
 - `GET /api/race/{id}/results` : top 10 (`result_seconds`, `position`, `d4.performance` = indice affiché) et `count`.
 
 - `src/core/betrail/model.ts` (pur, testé) : lecture défensive des réponses, distance la plus proche du GPX, 5 dernières éditions avec résultats, comparaison.
-- **Indice estimé** : indice affiché par Betrail = `d4.performance` (sinon `performance`). Sur une course, il suit a ÷ chrono (s) + b à 0,01 près ; a et b sont ajustés sur le top 10 (moindres carrés), puis appliqués au chrono prévu.
+- **Indice estimé** : indice affiché par Betrail = `d4.performance` (sinon `performance`). Pas de formule simple : dans le top 10, interpolation entre les deux voisins (exact) ; au-delà, pente moyenne du top 10 prolongée depuis le 10e en a ÷ chrono + b (moins de 0,7 point d'écart jusqu'à la 28e place sur l'Ecotrail 35 km).
 - `src/core/betrail/api.ts` : les 3 appels (délai 10 s, messages en français). Seul endroit qui dépend de Betrail.
 - `src/state/betrail.svelte.ts` : état, sauvegardé dans `trailplan:betrail` (chronos et indices seulement, jamais les noms) ; effacé par « Nouvelle course » ou un nouveau GPX.
 - Écran seulement, pas imprimé. Fixtures anonymisées dans `tests/fixtures/betrail/`.

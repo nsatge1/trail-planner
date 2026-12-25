@@ -22,7 +22,7 @@
   let options = $derived(betrail.trail ? distanceOptions(betrail.trail) : []);
   let plannedSec = $derived(plannedMin === null ? null : plannedMin * 60);
   /** Édition de référence pour l'indice : la plus récente qui en a un. */
-  let reference = $derived(betrail.editions.find((e) => e.indexFit !== null) ?? null);
+  let reference = $derived(betrail.editions.find((e) => e.indexPoints.length > 0) ?? null);
   let refIndex = $derived(
     reference && plannedSec !== null ? compareTime(reference, plannedSec).index : null,
   );

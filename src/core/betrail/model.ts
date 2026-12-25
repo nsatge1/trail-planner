@@ -70,16 +70,13 @@ export interface EditionSummary {
   winnerSec: number;
   /** Chronos du top connu, triés. */
   topSecs: number[];
-  /** Indice en fonction du chrono : a ÷ secondes + b. null si aucun indice connu. */
-  indexFit: IndexFit | null;
+  /** Chronos (s) et indices connus, triés par chrono. Vide si aucun indice. */
+  indexPoints: IndexPoint[];
   url: string;
 }
 
-/** indice ≈ a ÷ secondes + b (ajusté sur le top de l'édition). */
-export interface IndexFit {
-  a: number;
-  b: number;
-}
+/** [chrono en secondes, indice Betrail]. */
+export type IndexPoint = [number, number];
 
 export interface Comparison {
   /** Écart au vainqueur : 0,4 = 40 % plus lent. */
@@ -248,27 +245,48 @@ export function resultsUrl(trailAlias: string, editionAlias: string, raceAlias: 
   return `${BETRAIL_SITE}/race/${seg(trailAlias)}/${seg(editionAlias)}/${seg(raceAlias)}/results`;
 }
 
-/**
- * Indice en fonction du chrono, ajusté sur le top de l'édition (moindres carrés en 1/secondes).
- * Sur les données réelles, l'indice d4 suit a ÷ secondes + b à 0,01 près
- * (l'ancien indice était simplement proportionnel : b ≈ 0).
- * Avec un seul point (ou des chronos identiques) : proportionnel, b = 0.
- */
-export function fitIndex(top: readonly TopResult[]): IndexFit | null {
-  const pts = top.flatMap((r) => (r.performance === null ? [] : [[1 / r.seconds, r.performance]]));
-  if (pts.length === 0) return null;
-  const n = pts.length;
-  const mx = pts.reduce((t, [x]) => t + x!, 0) / n;
-  const my = pts.reduce((t, [, y]) => t + y!, 0) / n;
-  const sxx = pts.reduce((t, [x]) => t + (x! - mx) ** 2, 0);
-  if (n < 2 || sxx === 0) return { a: my / mx, b: 0 };
-  const a = pts.reduce((t, [x, y]) => t + (x! - mx) * (y! - my), 0) / sxx;
-  return { a, b: my - a * mx };
+/** Points (chrono, indice) du top, triés par chrono, un par chrono. */
+export function indexPoints(top: readonly TopResult[]): IndexPoint[] {
+  const bySec = new Map<number, number>();
+  for (const r of top) if (r.performance !== null) bySec.set(r.seconds, r.performance);
+  return [...bySec.entries()].sort((a, b) => a[0] - b[0]);
 }
 
-/** Indice estimé pour un chrono (jamais négatif). */
-export function indexFor(fit: IndexFit, seconds: number): number {
-  return Math.max(0, fit.a / seconds + fit.b);
+/**
+ * Indice estimé pour un chrono.
+ * - Dans le top connu : interpolation entre les deux coureurs voisins (exact sur leurs chronos).
+ * - Au-delà : pente moyenne du top (moindres carrés en temps), prolongée depuis le dernier.
+ *   L'indice d4 n'a pas de formule simple (sa pente varie le long du classement) ;
+ *   sur l'Ecotrail 35 km, les places 11 à 28 tombent à moins de 0,7 point.
+ * - Un seul point : proportionnel au chrono.
+ */
+export function indexFor(points: readonly IndexPoint[], seconds: number): number | null {
+  const first = points[0];
+  const last = points.at(-1);
+  if (!first || !last || seconds <= 0) return null;
+  if (points.length === 1) return (first[1] * first[0]) / seconds;
+
+  if (seconds >= first[0] && seconds <= last[0]) {
+    for (let i = 1; i < points.length; i++) {
+      const [s0, p0] = points[i - 1]!;
+      const [s1, p1] = points[i]!;
+      if (seconds <= s1) return p0 + ((p1 - p0) * (seconds - s0)) / (s1 - s0);
+    }
+  }
+
+  const n = points.length;
+  const mx = points.reduce((t, [x]) => t + x, 0) / n;
+  const my = points.reduce((t, [, y]) => t + y, 0) / n;
+  const slope =
+    points.reduce((t, [x, y]) => t + (x - mx) * (y - my), 0) /
+    points.reduce((t, [x]) => t + (x - mx) ** 2, 0);
+  // Plus rapide que le vainqueur : on prolonge la tendance.
+  if (seconds < first[0]) return first[1] + slope * (seconds - first[0]);
+  // Plus lent : courbe en a ÷ chrono + b, raccordée au dernier du top avec la même pente.
+  // Proche du top, c'est la tendance ; loin, l'indice baisse de moins en moins (il suit la
+  // vitesse) au lieu de tomber à zéro.
+  const a = -slope * last[0] ** 2;
+  return Math.max(0, last[1] + a / seconds - a / last[0]);
 }
 
 /** Résumé affichable d'une édition. null si aucun résultat. */
@@ -291,7 +309,7 @@ export function summarizeEdition(
     finishers: Math.max(results.count, race.finishers ?? 0, topSecs.length),
     winnerSec,
     topSecs,
-    indexFit: fitIndex(results.top),
+    indexPoints: indexPoints(results.top),
     url: resultsUrl(trailAlias, edition.alias, race.alias),
   };
 }
@@ -306,8 +324,7 @@ export function compareTime(summary: EditionSummary, plannedSec: number): Compar
   return {
     gap: plannedSec / summary.winnerSec - 1,
     rank,
-    index:
-      summary.indexFit === null || plannedSec <= 0 ? null : indexFor(summary.indexFit, plannedSec),
+    index: indexFor(summary.indexPoints, plannedSec),
   };
 }
 
@@ -319,8 +336,8 @@ export interface SavedBetrail {
   editions: EditionSummary[];
 }
 
-/** v2 : indice d4 (les comparaisons v1, sur l'ancien indice, sont ignorées). */
-const BETRAIL_SAVE_VERSION = 2;
+/** v3 : points d'indice d4 (les sauvegardes plus anciennes sont ignorées). */
+const BETRAIL_SAVE_VERSION = 3;
 
 export function serializeBetrail(s: SavedBetrail): string {
   return JSON.stringify({ v: BETRAIL_SAVE_VERSION, ...s });
