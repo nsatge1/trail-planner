@@ -1,7 +1,7 @@
 # TrailPlan
 
 Plan de course trail : charge le GPX de ta course, ajoute les ravitos, entre ton allure ou ton temps cible,
-et obtiens tes heures de passage, à imprimer (A4 ou bracelet) ou à garder sur ton téléphone.
+et obtiens tes heures de passage, à imprimer (A4) ou à garder sur ton téléphone.
 
 **→ https://nsatge1.github.io/trail-planner/**
 
@@ -15,7 +15,7 @@ et obtiens tes heures de passage, à imprimer (A4 ou bracelet) ou à garder sur 
 - Distance, D+ / D- lissés (moyenne glissante 200 m + hystérésis 5 m), altitudes min / max.
 - Carte OpenStreetMap / OpenTopoMap et profil d'altitude synchronisés.
 - Plan : heure de passage, temps par tronçon, barrières horaires et marges.
-- Export : impression A4 sur une page, bracelet de 40 mm, CSV (Excel / Numbers).
+- Export : impression A4 sur une page, CSV (Excel / Numbers).
 - Comparaison Betrail : chronos du top 10 des éditions précédentes et indice Betrail estimé pour ton chrono prévu.
 
 ## Modèle de temps

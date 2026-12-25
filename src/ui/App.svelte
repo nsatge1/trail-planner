@@ -77,7 +77,7 @@
           <li><strong>Vérifie les ravitos</strong> : temps d'arrêt et barrières horaires.</li>
           <li>
             <strong>Entre ton allure</strong> sur le plat ou ton temps cible : tu obtiens tes heures de
-            passage, à imprimer en A4 ou en bracelet.
+            passage, à imprimer en A4 ou à garder sur ton téléphone.
           </li>
         </ol>
         <p class="privacy">Tout reste dans ton navigateur : aucun fichier n'est envoyé.</p>

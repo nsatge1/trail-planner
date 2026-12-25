@@ -4,7 +4,7 @@ import { computeStats } from '../../src/core/elevation/stats';
 import { parseGpx } from '../../src/core/gpx/parse';
 import { csvCell, csvFileName, planToCsv } from '../../src/core/plan/csv';
 import { profilePath } from '../../src/core/plan/profile-svg';
-import { buildPlanTable, chunkRows, shortName } from '../../src/core/plan/table';
+import { buildPlanTable, shortName } from '../../src/core/plan/table';
 import { computePlan, DEFAULT_PACE_SETTINGS, type RacePlan } from '../../src/core/time/plan';
 import { buildSegments } from '../../src/core/time/segments';
 import type { AidStation, Track } from '../../src/core/types';
@@ -117,8 +117,7 @@ describe('impression', () => {
     expect(profilePath({ ...therese, hasElevation: false }, 100, 10)).toBeNull();
   });
 
-  it('bandes de bracelet et noms courts', () => {
-    expect(chunkRows([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);
+  it('noms courts', () => {
     expect(shortName('Ravitaillement')).toBe('Ravitaill…');
     expect(shortName('Ravitaillement')).toHaveLength(10);
     expect(shortName('Col')).toBe('Col');

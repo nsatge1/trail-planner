@@ -20,7 +20,7 @@ Décisions validées à l'étape 1 (2026-11-30).
 | Profil d'altitude | uPlot |
 | Tests | Vitest (+ jsdom pour `DOMParser` ; happy-dom ne lit pas les CDATA) |
 | Qualité | ESLint + Prettier |
-| Export | CSS `@media print` (A4 / bracelet) + CSV maison |
+| Export | CSS `@media print` (A4) + CSV maison |
 | Sauvegarde | Stockage local du navigateur (dernière course) |
 | Hébergement | GitHub Pages (build via GitHub Action) |
 
@@ -93,9 +93,8 @@ Détails (`src/core/time/`) :
   puis hystérésis 5 m (même méthode que le total ; la somme peut différer de quelques mètres).
   Tronçon = temps de course depuis le départ du point précédent (hors arrêts) ; cumul = arrêts compris.
 - Écran : tableau si le conteneur fait ≥ 720 px (requête de conteneur), cartes sinon.
-- Impression : `print.css`, format choisi par les boutons via `<html data-print="a4|bracelet">` (A4 par défaut, Cmd+P).
+- Impression : `print.css`, A4 sur une page (bouton « Imprimer A4 » ou Cmd+P). Format bracelet retiré après l'étape 8.
   A4 : en-tête (nom, date, départ, distance, D+, temps, arrivée), profil SVG 45 mm, tableau ; resserré au-delà de 24 lignes.
-  Bracelet : bandes de 40 mm, 20 lignes max par bande, Km · Heure · Barrière, nom abrégé à 10 caractères.
 - CSV : `;`, virgule décimale, CRLF, BOM UTF-8 (Excel / Numbers en français). Fichier `plan-<nom>.csv`.
 - Nom (pré-rempli : nom du GPX, sinon du fichier) et date de la course sauvegardés (`trailplan:race`), remis à zéro par un nouveau GPX.
 
@@ -148,10 +147,10 @@ API non officielle de betrail.run, appelée depuis le navigateur (CORS ouvert, s
 
 - `GET /api/runner/search?queryString=…` : courses (`close_events`, champ `trail_alias`) ;
 - `GET /api/trail/{alias}` : éditions (`events`) et leurs distances (`races` : `id`, `distance`, `elevation`, `finishers`) ;
-- `GET /api/race/{id}/results` : top 10 (`result_seconds`, `position`, `performance` = indice) et `count`.
+- `GET /api/race/{id}/results` : top 10 (`result_seconds`, `position`, `d4.performance` = indice affiché) et `count`.
 
 - `src/core/betrail/model.ts` (pur, testé) : lecture défensive des réponses, distance la plus proche du GPX, 5 dernières éditions avec résultats, comparaison.
-- **Indice estimé** : sur une course, indice × chrono (s) ≈ constante (médiane sur le top 10) ; indice prévu = constante ÷ chrono prévu.
+- **Indice estimé** : indice affiché par Betrail = `d4.performance` (sinon `performance`). Sur une course, il suit a ÷ chrono (s) + b à 0,01 près ; a et b sont ajustés sur le top 10 (moindres carrés), puis appliqués au chrono prévu.
 - `src/core/betrail/api.ts` : les 3 appels (délai 10 s, messages en français). Seul endroit qui dépend de Betrail.
 - `src/state/betrail.svelte.ts` : état, sauvegardé dans `trailplan:betrail` (chronos et indices seulement, jamais les noms) ; effacé par « Nouvelle course » ou un nouveau GPX.
 - Écran seulement, pas imprimé. Fixtures anonymisées dans `tests/fixtures/betrail/`.

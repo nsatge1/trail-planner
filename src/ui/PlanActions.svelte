@@ -9,20 +9,6 @@
 
   let { rows, raceName }: Props = $props();
 
-  type PrintFormat = 'a4' | 'bracelet';
-
-  /** Choisit le format (lu par print.css), imprime, puis revient à l'A4 par défaut. */
-  function printAs(format: PrintFormat) {
-    const root = document.documentElement;
-    root.dataset.print = format;
-    const reset = () => {
-      delete root.dataset.print;
-      window.removeEventListener('afterprint', reset);
-    };
-    window.addEventListener('afterprint', reset);
-    window.print();
-  }
-
   function downloadCsv() {
     // BOM : Excel lit alors l'UTF-8 (accents) correctement.
     const blob = new Blob(['﻿', planToCsv(rows)], { type: 'text/csv;charset=utf-8' });
@@ -38,10 +24,7 @@
 </script>
 
 <div class="actions">
-  <button type="button" class="btn btn-primary" onclick={() => printAs('a4')}>Imprimer A4</button>
-  <button type="button" class="btn btn-secondary" onclick={() => printAs('bracelet')}>
-    Imprimer bracelet
-  </button>
+  <button type="button" class="btn btn-primary" onclick={() => window.print()}>Imprimer A4</button>
   <button type="button" class="btn btn-secondary" onclick={downloadCsv}>Télécharger CSV</button>
 </div>
 
@@ -54,7 +37,7 @@
 
   @media (min-width: 720px) {
     .actions {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>

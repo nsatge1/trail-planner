@@ -1,13 +1,8 @@
 <script lang="ts">
   import { formatKm, formatMeters } from '../core/format/number';
-  import {
-    formatClockCompact,
-    formatClockLabel,
-    formatDuration,
-    parseClock,
-  } from '../core/format/time';
+  import { formatClockLabel, formatDuration, parseClock } from '../core/format/time';
   import { profilePath } from '../core/plan/profile-svg';
-  import { chunkRows, shortName, type PlanRow } from '../core/plan/table';
+  import { shortName, type PlanRow } from '../core/plan/table';
   import type { RaceInfo } from '../core/save';
   import { marginLevel, type RacePlan } from '../core/time/plan';
   import type { Track, TrackStats } from '../core/types';
@@ -23,8 +18,6 @@
 
   let { race, track, stats, plan, rows, startTime }: Props = $props();
 
-  /** Bracelet : lignes par bande (bande ≤ 250 mm de haut, design.md §6.2). */
-  const ROWS_PER_BAND = 20;
   /** A4 : au-delà, on resserre pour tenir sur une page. */
   const DENSE_ROWS = 24;
 
@@ -53,12 +46,10 @@
   let profile = $derived(profilePath(track, PROFILE_W, PROFILE_H));
   let total = $derived(stats.distance);
   let aidRows = $derived(rows.filter((r) => r.kind === 'aid'));
-  let bands = $derived(chunkRows(rows, ROWS_PER_BAND));
   let start = $derived(formatClockLabel(parseClock(startTime) ?? 0));
 </script>
 
 <div class="tp-print" aria-hidden="true">
-  <!-- ── A4 ── -->
   <article class="tp-print-a4" class:dense={rows.length > DENSE_ROWS}>
     <header class="a4-head">
       <h1>{race.name}</h1>
@@ -130,31 +121,4 @@
     </table>
     <p class="a4-foot">Plan généré avec TrailPlan · estimation indicative, à ajuster le jour J</p>
   </article>
-
-  <!-- ── Bracelet ── -->
-  <div class="tp-print-bracelet">
-    {#each bands as band, i (i)}
-      <section class="band">
-        <header class="band-head">
-          <p class="band-name">{shortName(race.name, 16)}</p>
-          <p>Départ {start}{bands.length > 1 ? ` · ${i + 1}/${bands.length}` : ''}</p>
-        </header>
-        <table>
-          <thead>
-            <tr><th>Km</th><th>Heure</th><th>Barr.</th></tr>
-          </thead>
-          {#each band as r (r.id)}
-            <tbody class:edge={r.kind !== 'aid'}>
-              <tr class="b-name"><td colspan="3">{shortName(r.name)}</td></tr>
-              <tr class="b-vals">
-                <td>{formatKm(r.dist, 1)}</td>
-                <td>{formatClockCompact(r.arrival)}</td>
-                <td>{r.cutoff === null ? '' : formatClockCompact(r.cutoff)}</td>
-              </tr>
-            </tbody>
-          {/each}
-        </table>
-      </section>
-    {/each}
-  </div>
 </div>

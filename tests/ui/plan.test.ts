@@ -37,7 +37,6 @@ describe('Plan de course : tableau, impression, CSV', () => {
   afterEach(() => {
     unmount(app);
     document.body.innerHTML = '';
-    delete document.documentElement.dataset.print;
     vi.restoreAllMocks();
   });
 
@@ -73,30 +72,23 @@ describe('Plan de course : tableau, impression, CSV', () => {
     expect(course.race.name).not.toBe('');
   });
 
-  it('feuille d’impression : profil SVG, tableau A4 et bandes de bracelet', () => {
+  it('feuille d’impression : profil SVG et tableau A4', () => {
     type($<HTMLInputElement>('#pace-flat'), '6:00');
     type(document.querySelector<HTMLInputElement>('.aid input[id$="-cutoff"]')!, '09:00');
     expect($('.a4-profile path').getAttribute('d')).toMatch(/^M0\.0 /);
     expect($$('.a4-table tbody tr')).toHaveLength(3);
     expect(cells($$('.a4-table tbody tr')[1]!)).toMatch(/× −\d+$/); // marge en texte seul
-    expect($$('.band')).toHaveLength(1);
-    expect(text($('.band'))).toContain('Ravitaill…');
-    expect(text($('.band'))).toContain('09:00');
+    expect(text($('.a4-profile'))).toContain('Ravitaill…');
+    expect(document.querySelector('.tp-print-bracelet')).toBeNull();
   });
 
-  it('boutons d’impression : format choisi puis impression', () => {
+  it('bouton d’impression : A4 seulement', () => {
     type($<HTMLInputElement>('#pace-flat'), '6:00');
-    const formats: (string | undefined)[] = [];
-    vi.spyOn(window, 'print').mockImplementation(() => {
-      formats.push(document.documentElement.dataset.print);
-    });
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
     const buttons = $$('#plan button') as HTMLButtonElement[];
-    buttons.find((b) => b.textContent?.includes('bracelet'))!.click();
-    window.dispatchEvent(new Event('afterprint'));
+    expect(buttons.some((b) => b.textContent?.includes('bracelet'))).toBe(false);
     buttons.find((b) => b.textContent?.includes('A4'))!.click();
-    expect(formats).toEqual(['bracelet', 'a4']);
-    window.dispatchEvent(new Event('afterprint'));
-    expect(document.documentElement.dataset.print).toBeUndefined();
+    expect(print).toHaveBeenCalledOnce();
   });
 
   it('téléchargement CSV : BOM, séparateur ; et nom de fichier', async () => {

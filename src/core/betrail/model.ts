@@ -47,7 +47,7 @@ export interface BetrailTrail {
 export interface TopResult {
   position: number;
   seconds: number;
-  /** Indice Betrail obtenu sur cette course. */
+  /** Indice Betrail affiché (`d4.performance`, sinon `performance`). */
   performance: number | null;
 }
 
@@ -70,9 +70,15 @@ export interface EditionSummary {
   winnerSec: number;
   /** Chronos du top connu, triés. */
   topSecs: number[];
-  /** indice × chrono (s) : constant sur une course. null si aucun indice connu. */
-  indexK: number | null;
+  /** Indice en fonction du chrono : a ÷ secondes + b. null si aucun indice connu. */
+  indexFit: IndexFit | null;
   url: string;
+}
+
+/** indice ≈ a ÷ secondes + b (ajusté sur le top de l'édition). */
+export interface IndexFit {
+  a: number;
+  b: number;
 }
 
 export interface Comparison {
@@ -176,7 +182,8 @@ export function parseResults(json: unknown): RaceResults {
     const seconds = num(r.result_seconds);
     const position = num(r.position);
     if (seconds === null || seconds <= 0 || position === null) continue;
-    const perf = num(r.performance);
+    // Betrail affiche l'indice « d4 » (ex. 64,59) ; l'ancien `performance` (60,15) en secours.
+    const perf = (isObj(r.d4) ? num(r.d4.performance) : null) ?? num(r.performance);
     top.push({ position, seconds, performance: perf !== null && perf > 0 ? perf : null });
   }
   top.sort((a, b) => a.position - b.position);
@@ -241,20 +248,27 @@ export function resultsUrl(trailAlias: string, editionAlias: string, raceAlias: 
   return `${BETRAIL_SITE}/race/${seg(trailAlias)}/${seg(editionAlias)}/${seg(raceAlias)}/results`;
 }
 
-const median = (xs: number[]): number | null => {
-  if (xs.length === 0) return null;
-  const s = [...xs].sort((a, b) => a - b);
-  const mid = Math.floor(s.length / 2);
-  return s.length % 2 ? s[mid]! : (s[mid - 1]! + s[mid]!) / 2;
-};
-
 /**
- * Sur une course, l'indice Betrail est inversement proportionnel au chrono :
- * indice × secondes ≈ constante (ex. 60,15 × 5520 ≈ 53,87 × 6164 ≈ 332 000).
- * Médiane sur le top pour écarter une valeur isolée.
+ * Indice en fonction du chrono, ajusté sur le top de l'édition (moindres carrés en 1/secondes).
+ * Sur les données réelles, l'indice d4 suit a ÷ secondes + b à 0,01 près
+ * (l'ancien indice était simplement proportionnel : b ≈ 0).
+ * Avec un seul point (ou des chronos identiques) : proportionnel, b = 0.
  */
-export function indexConstant(top: readonly TopResult[]): number | null {
-  return median(top.flatMap((r) => (r.performance === null ? [] : [r.performance * r.seconds])));
+export function fitIndex(top: readonly TopResult[]): IndexFit | null {
+  const pts = top.flatMap((r) => (r.performance === null ? [] : [[1 / r.seconds, r.performance]]));
+  if (pts.length === 0) return null;
+  const n = pts.length;
+  const mx = pts.reduce((t, [x]) => t + x!, 0) / n;
+  const my = pts.reduce((t, [, y]) => t + y!, 0) / n;
+  const sxx = pts.reduce((t, [x]) => t + (x! - mx) ** 2, 0);
+  if (n < 2 || sxx === 0) return { a: my / mx, b: 0 };
+  const a = pts.reduce((t, [x, y]) => t + (x! - mx) * (y! - my), 0) / sxx;
+  return { a, b: my - a * mx };
+}
+
+/** Indice estimé pour un chrono (jamais négatif). */
+export function indexFor(fit: IndexFit, seconds: number): number {
+  return Math.max(0, fit.a / seconds + fit.b);
 }
 
 /** Résumé affichable d'une édition. null si aucun résultat. */
@@ -277,7 +291,7 @@ export function summarizeEdition(
     finishers: Math.max(results.count, race.finishers ?? 0, topSecs.length),
     winnerSec,
     topSecs,
-    indexK: indexConstant(results.top),
+    indexFit: fitIndex(results.top),
     url: resultsUrl(trailAlias, edition.alias, race.alias),
   };
 }
@@ -292,7 +306,8 @@ export function compareTime(summary: EditionSummary, plannedSec: number): Compar
   return {
     gap: plannedSec / summary.winnerSec - 1,
     rank,
-    index: summary.indexK === null || plannedSec <= 0 ? null : summary.indexK / plannedSec,
+    index:
+      summary.indexFit === null || plannedSec <= 0 ? null : indexFor(summary.indexFit, plannedSec),
   };
 }
 
@@ -304,7 +319,8 @@ export interface SavedBetrail {
   editions: EditionSummary[];
 }
 
-const BETRAIL_SAVE_VERSION = 1;
+/** v2 : indice d4 (les comparaisons v1, sur l'ancien indice, sont ignorées). */
+const BETRAIL_SAVE_VERSION = 2;
 
 export function serializeBetrail(s: SavedBetrail): string {
   return JSON.stringify({ v: BETRAIL_SAVE_VERSION, ...s });

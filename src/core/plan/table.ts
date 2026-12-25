@@ -148,14 +148,7 @@ export function buildPlanTable(
   return rows;
 }
 
-/** Découpe en bandes de bracelet (≤ `perBand` lignes chacune). */
-export function chunkRows<T>(rows: readonly T[], perBand: number): T[][] {
-  const bands: T[][] = [];
-  for (let i = 0; i < rows.length; i += perBand) bands.push(rows.slice(i, i + perBand));
-  return bands;
-}
-
-/** Nom court (bracelet, profil) : `max` caractères, points de suspension compris. */
+/** Nom court (profil imprimé) : `max` caractères, points de suspension compris. */
 export function shortName(name: string, max = 10): string {
   return name.length > max ? `${name.slice(0, max - 1)}…` : name;
 }

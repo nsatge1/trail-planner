@@ -22,7 +22,7 @@
   let options = $derived(betrail.trail ? distanceOptions(betrail.trail) : []);
   let plannedSec = $derived(plannedMin === null ? null : plannedMin * 60);
   /** Édition de référence pour l'indice : la plus récente qui en a un. */
-  let reference = $derived(betrail.editions.find((e) => e.indexK !== null) ?? null);
+  let reference = $derived(betrail.editions.find((e) => e.indexFit !== null) ?? null);
   let refIndex = $derived(
     reference && plannedSec !== null ? compareTime(reference, plannedSec).index : null,
   );
@@ -33,6 +33,10 @@
     const p = Math.round(gap * 100);
     return `${p < 0 ? '−' : '+'}${Math.abs(p)} %`;
   };
+  /** Indice avec une décimale, comme sur Betrail : « 64,6 ». */
+  const idx = (x: number) =>
+    x.toLocaleString('fr-FR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  const ordinal = (n: number) => (n === 1 ? '1er' : `${n}e`);
   const meta = (e: EditionSummary) =>
     [
       e.raceName,
@@ -124,7 +128,7 @@
     {:else if refIndex !== null && reference}
       <div class="hero" data-testid="betrail-index">
         <p class="hero-label">Indice Betrail estimé</p>
-        <p class="hero-value">≈ {Math.round(refIndex)}</p>
+        <p class="hero-value">≈ {idx(refIndex)}</p>
         <p class="note">
           pour {formatDuration(plannedMin ?? 0)}, d'après l'édition {reference.year}
         </p>
@@ -172,13 +176,13 @@
                 <dt>Toi</dt>
                 <dd>{formatHms(plannedSec)}</dd>
                 <dd class="sub">
-                  {pct(c.gap)} · {c.rank === null ? `hors top ${n}` : `≈ ${c.rank}e`}
+                  {pct(c.gap)} · {c.rank === null ? `hors top ${n}` : `≈ ${ordinal(c.rank)}`}
                 </dd>
               </div>
               {#if c.index !== null}
                 <div>
                   <dt>Indice</dt>
-                  <dd>≈ {Math.round(c.index)}</dd>
+                  <dd>≈ {idx(c.index)}</dd>
                 </div>
               {/if}
             {/if}

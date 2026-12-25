@@ -5,7 +5,8 @@ import {
   deserializeBetrail,
   distanceOptions,
   editionsToLoad,
-  indexConstant,
+  fitIndex,
+  indexFor,
   parseResults,
   parseSearch,
   parseTrail,
@@ -56,7 +57,7 @@ describe('Betrail : lecture des réponses', () => {
   it('résultats : chrono, place et indice du top 10, total des finishers', () => {
     expect(results.count).toBe(510);
     expect(results.top).toHaveLength(10);
-    expect(results.top[0]).toEqual({ position: 1, seconds: 5520, performance: 60.15 });
+    expect(results.top[0]).toEqual({ position: 1, seconds: 5520, performance: 64.59 }); // indice d4
     expect(parseResults({ body: [{ result_seconds: 0, position: 1 }] }).top).toEqual([]);
   });
 });
@@ -85,13 +86,20 @@ describe('Betrail : choix et comparaison', () => {
     expect(editionsToLoad(trail, 22, 1)).toHaveLength(1);
   });
 
-  it('indice × chrono ≈ constante sur une course', () => {
-    const k = indexConstant(results.top)!;
-    expect(k).toBeGreaterThan(331_900);
-    expect(k).toBeLessThan(332_100);
-    // Chaque ligne du top retombe sur son indice à 0,05 près.
-    for (const r of results.top) expect(k / r.seconds).toBeCloseTo(r.performance!, 1);
-    expect(indexConstant([{ position: 1, seconds: 100, performance: null }])).toBeNull();
+  it('indice d4 = a ÷ chrono + b, ajusté sur le top 10', () => {
+    const fit = fitIndex(results.top)!;
+    // Chaque ligne du top retombe sur son indice à 0,02 près.
+    for (const r of results.top) {
+      expect(Math.abs(indexFor(fit, r.seconds) - r.performance!)).toBeLessThan(0.02);
+    }
+    // Ancien indice repris si d4 absent.
+    expect(
+      parseResults({ body: [{ result_seconds: 100, position: 1, performance: 50 }] }).top[0],
+    ).toMatchObject({ performance: 50 });
+    // Un seul point : proportionnel.
+    expect(fitIndex([{ position: 1, seconds: 100, performance: 50 }])).toEqual({ a: 5000, b: 0 });
+    expect(fitIndex([{ position: 1, seconds: 100, performance: null }])).toBeNull();
+    expect(indexFor({ a: 100, b: -10 }, 100)).toBe(0);
   });
 
   it('résumé d’édition et comparaison avec le chrono prévu', () => {
@@ -107,11 +115,12 @@ describe('Betrail : choix et comparaison', () => {
     });
     expect(s.url).toBe('https://www.betrail.run/race/la.sans.raison/2026/22km/results');
 
-    // 2 h 34 : 67 % plus lent que le vainqueur, hors top 10, indice ≈ 36.
+    // Même chrono que le vainqueur : son indice. 2 h 34 : +67 %, hors top 10, indice ≈ 34.
     const slow = compareTime(s, 154 * 60);
     expect(slow.gap).toBeCloseTo(0.674, 3);
     expect(slow.rank).toBeNull();
-    expect(slow.index).toBeCloseTo(35.9, 1);
+    expect(compareTime(s, 5520).index).toBeCloseTo(64.59, 1);
+    expect(slow.index).toBeCloseTo(34.4, 0);
 
     // 1:33:00 : 4e (3 chronos plus rapides).
     expect(compareTime(s, 5580).rank).toBe(4);

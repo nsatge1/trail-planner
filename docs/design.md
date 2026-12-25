@@ -269,12 +269,9 @@ Deux formats, choisis au moment d'imprimer. Noir et blanc uniquement : aucun ét
 - Tableau du plan complet, texte 10 pt, heures 13 pt display 700, lignes alternées gris très clair (`--tp-paper-100`).
 - Badges de marge en texte seul : `✓ +45`, `! +12`, `× −8`.
 
-### 6.2 Bracelet (bande étroite)
+### 6.2 Bracelet
 
-- Bande de **40 mm** de large, imprimée sur A4 et découpée (traits de coupe pointillés).
-- Plusieurs bandes côte à côte si la course a beaucoup de ravitos (une bande ≤ 250 mm de haut).
-- Colonnes : **Km** · **Heure** · **Barrière** (vide si aucune). Nom du ravito abrégé à 10 caractères.
-- Barlow Condensed partout, valeurs 12 pt 700, noms 9 pt (minimum absolu), lignes séparées par un filet 0,5 pt.
+Retiré : seul l'A4 est imprimé.
 
 ---
 

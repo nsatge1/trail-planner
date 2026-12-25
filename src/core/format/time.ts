@@ -134,9 +134,3 @@ export function formatHms(seconds: number): string {
   const s = total % 60;
   return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
-
-/** Heure compacte (bracelet) : "10:38", ou "01:30+1" le lendemain. */
-export function formatClockCompact(minutes: number): string {
-  const { time, day } = formatClock(minutes);
-  return day > 0 ? `${time}+${day}` : time;
-}
