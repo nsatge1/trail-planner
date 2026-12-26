@@ -141,6 +141,10 @@ Détails (`src/core/time/`) :
   `sips -s format png public/icon.svg --out public/icon-512.png -z 512 512`.
 - « Nouvelle course » efface trace, ravitos et nom (allure et réglages gardés).
 
+## Mises à jour du mode hors ligne
+
+`src/main.ts` : en plus du chargement de page, l'appli cherche une nouvelle version quand elle revient au premier plan (`visibilitychange`) et toutes les heures. Une version trouvée s'installe et recharge la page (`autoUpdate`).
+
 ## Comparaison Betrail
 
 API non officielle de betrail.run, appelée depuis le navigateur (CORS ouvert, sans compte, donc top 10 seulement) :
@@ -151,6 +155,7 @@ API non officielle de betrail.run, appelée depuis le navigateur (CORS ouvert, s
 
 - `src/core/betrail/model.ts` (pur, testé) : lecture défensive des réponses, distance la plus proche du GPX, 5 dernières éditions avec résultats, comparaison.
 - **Indice estimé** : indice affiché par Betrail = `d4.performance` (sinon `performance`). Pas de formule simple : dans le top 10, interpolation entre les deux voisins (exact) ; au-delà, pente moyenne du top 10 prolongée depuis le 10e en a ÷ chrono + b (moins de 0,7 point d'écart jusqu'à la 28e place sur l'Ecotrail 35 km).
+- **Chrono adapté** : si le km-effort d'une édition (distance + D+ ÷ 100, chiffres Betrail) diffère de plus de 3 % de celui du GPX, le chrono prévu est multiplié par leur rapport avant la comparaison (« Toi (adapté) »). Sous 3 %, c'est le même parcours (distances arrondies, D+ officiel ≠ D+ lissé).
 - `src/core/betrail/api.ts` : les 3 appels (délai 10 s, messages en français). Seul endroit qui dépend de Betrail.
 - `src/state/betrail.svelte.ts` : état, sauvegardé dans `trailplan:betrail` (chronos et indices seulement, jamais les noms) ; effacé par « Nouvelle course » ou un nouveau GPX.
 - Écran seulement, pas imprimé. Fixtures anonymisées dans `tests/fixtures/betrail/`.

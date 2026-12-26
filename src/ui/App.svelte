@@ -176,6 +176,7 @@
         <BetrailPanel
           defaultQuery={course.race.name}
           gpxKm={course.totalDist > 0 ? course.totalDist / 1000 : null}
+          gpxGain={course.stats?.gain ?? null}
           plannedMin={course.plan?.totalMin ?? null}
         />
       </Section>

@@ -1,5 +1,10 @@
 <script lang="ts">
-  import { compareTime, distanceOptions, type EditionSummary } from '../core/betrail/model';
+  import {
+    adjustTime,
+    compareTime,
+    distanceOptions,
+    type EditionSummary,
+  } from '../core/betrail/model';
   import { formatMeters } from '../core/format/number';
   import { formatDuration, formatHms } from '../core/format/time';
   import { betrail } from '../state/betrail.svelte';
@@ -10,11 +15,13 @@
     defaultQuery: string;
     /** Distance du GPX (km), pour choisir la bonne course de chaque édition. */
     gpxKm: number | null;
+    /** D+ du GPX (m) ; null sans altitude. */
+    gpxGain: number | null;
     /** Chrono prévu (min) ; null tant que le plan n'est pas calculé. */
     plannedMin: number | null;
   }
 
-  let { defaultQuery, gpxKm, plannedMin }: Props = $props();
+  let { defaultQuery, gpxKm, gpxGain, plannedMin }: Props = $props();
 
   let input: HTMLInputElement | undefined = $state();
 
@@ -23,8 +30,18 @@
   let plannedSec = $derived(plannedMin === null ? null : plannedMin * 60);
   /** Édition de référence pour l'indice : la plus récente qui en a un. */
   let reference = $derived(betrail.editions.find((e) => e.indexPoints.length > 0) ?? null);
+  /** Chrono prévu ramené au parcours de l'édition (km-effort), null sans plan. */
+  const timeFor = (e: EditionSummary) =>
+    plannedSec === null
+      ? null
+      : adjustTime(
+          plannedSec,
+          { distanceKm: gpxKm, gain: gpxGain },
+          { distanceKm: e.distanceKm, gain: e.elevation },
+        );
+  let refTime = $derived(reference ? timeFor(reference) : null);
   let refIndex = $derived(
-    reference && plannedSec !== null ? compareTime(reference, plannedSec).index : null,
+    reference && refTime ? compareTime(reference, refTime.seconds).index : null,
   );
 
   const yearOf = (d: number | null) => (d === null ? '' : String(new Date(d * 1000).getFullYear()));
@@ -130,7 +147,9 @@
         <p class="hero-label">Indice Betrail estimé</p>
         <p class="hero-value">≈ {idx(refIndex)}</p>
         <p class="note">
-          pour {formatDuration(plannedMin ?? 0)}, d'après l'édition {reference.year}
+          pour {formatDuration((refTime?.seconds ?? 0) / 60)}{refTime?.adjusted
+            ? ' (chrono adapté au parcours)'
+            : ''}, d'après l'édition {reference.year}
         </p>
       </div>
     {/if}
@@ -150,7 +169,8 @@
   {#if betrail.trail && betrail.editions.length > 0}
     <ol class="editions" data-testid="betrail-editions">
       {#each betrail.editions as e (e.raceId)}
-        {@const c = plannedSec === null ? null : compareTime(e, plannedSec)}
+        {@const t = timeFor(e)}
+        {@const c = t === null ? null : compareTime(e, t.seconds)}
         {@const n = e.topSecs.length}
         <li class="card">
           <div class="card-top">
@@ -171,10 +191,10 @@
                 <dd>{formatHms(e.topSecs[n - 1] ?? 0)}</dd>
               </div>
             {/if}
-            {#if c && plannedSec !== null}
+            {#if c && t}
               <div class="you">
-                <dt>Toi</dt>
-                <dd>{formatHms(plannedSec)}</dd>
+                <dt>Toi{t.adjusted ? ' (adapté)' : ''}</dt>
+                <dd>{formatHms(t.seconds)}</dd>
                 <dd class="sub">
                   {pct(c.gap)} · {c.rank === null ? `hors top ${n}` : `≈ ${ordinal(c.rank)}`}
                 </dd>
@@ -198,7 +218,8 @@
         rel="noopener noreferrer"
       >
         Betrail
-      </a>, sans compte : seuls les 10 premiers sont visibles. Indice estimé, à titre indicatif.
+      </a>, sans compte : seuls les 10 premiers sont visibles. Indice estimé, à titre indicatif. «
+      Adapté » : ton chrono recalculé pour la distance et le D+ de cette édition (km-effort).
     </p>
   {/if}
 </div>

@@ -3,6 +3,7 @@
  * Pur : aucun appel réseau ici (voir api.ts), seulement JSON → objets et calculs.
  * Seuls les chronos et indices sont gardés, jamais les noms des coureurs.
  */
+import { effortKm } from '../time/estimate';
 
 export const BETRAIL_SITE = 'https://www.betrail.run';
 
@@ -326,6 +327,45 @@ export function compareTime(summary: EditionSummary, plannedSec: number): Compar
     rank,
     index: indexFor(summary.indexPoints, plannedSec),
   };
+}
+
+/* ── Chrono adapté à chaque édition ────────────────────────── */
+
+/**
+ * Écart de km-effort sous lequel une édition est considérée comme le même parcours que le GPX :
+ * distances arrondies sur Betrail (22 au lieu de 22,1), D+ officiel ≠ D+ lissé du GPX.
+ */
+export const SAME_COURSE_TOLERANCE = 0.03;
+
+export interface CourseSize {
+  distanceKm: number | null;
+  /** D+ en m ; null si inconnu. */
+  gain: number | null;
+}
+
+export interface AdjustedTime {
+  seconds: number;
+  /** true si le parcours de l'édition diffère du GPX et que le chrono a été recalculé. */
+  adjusted: boolean;
+}
+
+/**
+ * Chrono prévu ramené au parcours d'une édition, avec la règle du km-effort
+ * (distance + D+ ÷ 100) : temps × km-effort de l'édition ÷ km-effort du GPX.
+ * D+ compté seulement s'il est connu des deux côtés, sinon distance seule.
+ */
+export function adjustTime(plannedSec: number, gpx: CourseSize, edition: CourseSize): AdjustedTime {
+  if (gpx.distanceKm === null || edition.distanceKm === null || gpx.distanceKm <= 0) {
+    return { seconds: plannedSec, adjusted: false };
+  }
+  const withGain = gpx.gain !== null && edition.gain !== null;
+  const ratio =
+    effortKm(edition.distanceKm * 1000, withGain ? edition.gain : null) /
+    effortKm(gpx.distanceKm * 1000, withGain ? gpx.gain : null);
+  if (!Number.isFinite(ratio) || ratio <= 0 || Math.abs(ratio - 1) < SAME_COURSE_TOLERANCE) {
+    return { seconds: plannedSec, adjusted: false };
+  }
+  return { seconds: plannedSec * ratio, adjusted: true };
 }
 
 /* ── Sauvegarde locale ─────────────────────────────────────── */

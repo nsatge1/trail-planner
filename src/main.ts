@@ -20,7 +20,24 @@ if (!target) throw new Error('#app introuvable');
 course.restore();
 betrail.restore();
 
-// Hors ligne : met l'appli en cache ; une nouvelle version s'installe d'elle-même au prochain chargement.
-registerSW({ immediate: true });
+// Hors ligne : met l'appli en cache. Une nouvelle version publiée s'installe d'elle-même et
+// recharge la page (autoUpdate) ; la course reste, elle est dans le stockage local.
+const UPDATE_EVERY_MS = 60 * 60 * 1000;
+registerSW({
+  immediate: true,
+  // Le navigateur ne cherche une mise à jour qu'au chargement de la page. Un onglet resté
+  // ouvert ou l'appli iPhone remise au premier plan garderaient l'ancienne version :
+  // on vérifie donc aussi au retour sur l'appli et toutes les heures.
+  onRegisteredSW(_url, registration) {
+    if (!registration) return;
+    const check = () => {
+      if (navigator.onLine !== false) void registration.update().catch(() => {});
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') check();
+    });
+    setInterval(check, UPDATE_EVERY_MS);
+  },
+});
 
 export default mount(App, { target });

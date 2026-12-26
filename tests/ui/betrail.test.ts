@@ -91,6 +91,7 @@ describe('Comparaison Betrail', () => {
     expect(first).toContain('La Sans Raison · 22 km · 450 m D+ · 510 finishers');
     expect(first).toContain('Vainqueur 1:32:00');
     expect(first).toContain('10e 1:42:44');
+    // Même parcours que le GPX (écart < 3 %) : chrono prévu tel quel.
     expect(first).toMatch(/Toi 2:34:\d\d \+6\d % · hors top 10/);
     expect(cards[0]!.querySelector('a')!.getAttribute('href')).toBe(
       'https://www.betrail.run/race/la.sans.raison/2026/22km/results',
@@ -103,6 +104,7 @@ describe('Comparaison Betrail', () => {
 
   it('changer de distance recharge les éditions', async () => {
     const calls = mockBetrail();
+    type($<HTMLInputElement>('#pace-flat'), '6:00'); // plan 2 h 34 pour 22,1 km
     await searchAndChoose();
     calls.length = 0;
     const select = $<HTMLSelectElement>('#betrail-dist');
@@ -115,6 +117,9 @@ describe('Comparaison Betrail', () => {
       'https://www.betrail.run/api/race/14000001/results',
       'https://www.betrail.run/api/race/15752884/results',
     ]);
+    // 10 km / 180 m au lieu de 22,1 km : chrono prévu adapté (km-effort), plus court.
+    const card = text(document.querySelector('[data-testid="betrail-editions"] li'));
+    expect(card).toMatch(/Toi \(adapté\) 1:0\d:\d\d/);
   });
 
   it('sans allure : invite à la saisir ; « Changer de course » revient à la recherche', async () => {

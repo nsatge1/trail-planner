@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  adjustTime,
   compareTime,
   deserializeBetrail,
   distanceOptions,
@@ -183,5 +184,36 @@ describe('Betrail : choix et comparaison', () => {
     expect(formatHms(5520)).toBe('1:32:00');
     expect(formatHms(9240.4)).toBe('2:34:00');
     expect(formatHms(59)).toBe('0:00:59');
+  });
+});
+
+describe('Betrail : chrono adapté au parcours de chaque édition', () => {
+  const gpx = { distanceKm: 22.1, gain: 399 };
+
+  it('même parcours (écart de km-effort < 3 %) : chrono inchangé', () => {
+    // 22 km / 450 m sur Betrail ↔ 22,1 km / 399 m lissés du GPX : 26,5 vs 26,1 km-effort.
+    expect(adjustTime(9240, gpx, { distanceKm: 22, gain: 450 })).toEqual({
+      seconds: 9240,
+      adjusted: false,
+    });
+  });
+
+  it('parcours différent : temps × km-effort de l’édition ÷ km-effort du GPX', () => {
+    // 24 km / 600 m = 30 km-effort ; GPX 26,09 km-effort.
+    const t = adjustTime(9240, gpx, { distanceKm: 24, gain: 600 });
+    expect(t.adjusted).toBe(true);
+    expect(t.seconds).toBeCloseTo((9240 * 30) / 26.09, 6);
+    // Plus court : plus rapide.
+    expect(adjustTime(9240, gpx, { distanceKm: 10, gain: 180 }).seconds).toBeLessThan(9240);
+  });
+
+  it('D+ inconnu d’un côté : distance seule', () => {
+    const t = adjustTime(3600, { distanceKm: 20, gain: null }, { distanceKm: 25, gain: 900 });
+    expect(t).toEqual({ seconds: 4500, adjusted: true });
+  });
+
+  it('distance inconnue : chrono inchangé', () => {
+    expect(adjustTime(3600, gpx, { distanceKm: null, gain: 500 }).adjusted).toBe(false);
+    expect(adjustTime(3600, { distanceKm: null, gain: null }, gpx).adjusted).toBe(false);
   });
 });
